@@ -476,7 +476,7 @@ I pay anything.*
 - **Before building:** walk the five steps on a real phone with a new account. That's most of this story's
   risk, and people will give up at step 2 if they give up anywhere.
 
-### A3. Ask cycle-in: Proposed 2026-12-25, after A1
+### A3. Ask cycle-in: trial built 2026-12-25 on `helper-trial`, not merged ([journal](journal/2026-12-25-5-a-helper-trial.md))
 *As someone with a half-formed idea, I want to say it in my own words and end up with something small I'll
 actually do.*
 - **Ask…** opens a chat: from the welcome, from What next?, and from the board's menu.
@@ -514,12 +514,14 @@ actually do.*
 - Prices were read from [Anthropic's pricing page](https://platform.claude.com/docs/en/about-claude/pricing) on
   2026-12-25. They change, so the app's list carries its date and links there.
 
-### A5. From "I've heard that…" to a research project: Proposed 2026-12-25, after A3
+### A5. From "I've heard that…" to a research project: in the A3 trial since 2026-12-25, not merged ([journal](journal/2026-12-25-5-a-helper-trial.md))
 *As someone who heard a claim, I want help turning it into a question worth answering, and a way to go and answer
 it.*
 - **The quick look:** a few web searches, capped, then what it found, how sure it is, and links. It follows
   [research-kit's rules](https://github.com/randallard/research-kit/blob/main/RULES.md) as far as a chat can: an
   article is a claim and not evidence, and "we don't know" is an answer.
+- **Then deciding** (Ryan, 2026-12-25): it talks through what the studies say, helps weigh whether it's worth doing for
+  *you*, and only then what to cycle in. In the trial.
 - **The hand-off:** the helper drafts the question, what it's for, and what's already been said. Then cycle-in:
   1. adds the effort, if there isn't one;
   2. opens GitHub's *new repo from this template* page with research-kit filled in, as O11 does for a site;
@@ -574,7 +576,7 @@ instructions isn't merged until they've been run and read.
 | **D1–D4** effort repos | A recipe to take on | D3 uses A1's screen |
 | **O12** share an effort | Walks R2, which was withdrawn | Rewrite after D1 |
 
-**Order** (Ryan, 2026-12-25): A1 → A3 on Ryan's own key and phone, to see whether it's any good and what it costs → A6 → A2 and A4 → A5 → R5 → R3 → reading `research.json` with B2a → D1–D4 → R4 and O12. **R5 can go
+**Order** (Ryan, 2026-12-25): A1 → A3 on Ryan's own key and phone, to see whether it's any good and what it costs, with A5's quick look in it (Ryan, later that day) → A6 → A2 and A4 → R5 → R3 → reading `research.json` with B2a → D1–D4 → R4 and O12. **R5 can go
 anywhere,** since it depends on nothing here.
 
 **To decide, each its own ADR once this settles:**

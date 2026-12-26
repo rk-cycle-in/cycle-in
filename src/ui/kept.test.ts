@@ -7,7 +7,7 @@ import { KEPT_NETWORK, keptHtml } from "./kept";
 const files = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? files(join(dir, d.name)) : [join(dir, d.name)]));
 // Anything that could send something off the device.
-const REACHES = /\bfetch\(|sendBeacon|new WebSocket|XMLHttpRequest|new EventSource/;
+const REACHES = /\bfetch\(|@anthropic-ai\/sdk"\)|sendBeacon|new WebSocket|XMLHttpRequest|new EventSource/;
 
 describe("where your things are kept (O15)", () => {
   it("names exactly the files that reach the network, so a new one fails until the page says what it sends", () => {

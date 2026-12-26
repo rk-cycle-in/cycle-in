@@ -10,6 +10,18 @@ export const KEPT_NETWORK: readonly { readonly file: string; readonly what: stri
     what: "<b>GitHub</b>, only if you've given this device a key for your public site: to publish a post you've previewed, to check the key when you add it, and to ask how a published post's build went. If you share items with someone, also the private repo you chose for that: it gets those items with their how-tos, and what you do on them, and a category's name if you share all of it, and nothing else. Everyone who can open that repo can read them, and GitHub keeps a copy.",
   },
   {
+    file: "src/shell/claude.ts",
+    what: "<b>Anthropic</b>, only if you've given this device a key for the helper: what you type on the Ask page, what it answers and what it looks up (Anthropic does the web searches), and, each time you say yes, your items' names, categories, how often, and the day you last did each. Never your notes or photos, or anything marked private.",
+  },
+  {
+    file: "src/shell/europepmc.ts",
+    what: "<b>Europe PMC</b>, a free index of studies, when the helper looks something up for you: it gets the words searched for, which are shown with the answer.",
+  },
+  {
+    file: "src/shell/researchkit.ts",
+    what: "<b>GitHub</b>, when you ask the helper about a research project: it fetches research-kit's public walkthrough. Nothing of yours is sent.",
+  },
+  {
     file: "src/shell/openverse.ts",
     what: "<b>Openverse</b>, when you search for a background photo: it gets the words you search for.",
   },

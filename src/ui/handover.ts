@@ -35,7 +35,7 @@ const addForm = (list: Proposed, adding: number, of: number): string => `<form d
           </form>`;
 
 /** A list a link opened. `have`: the ids already in this cycle-in, which stay as they are. */
-export function handedHtml(list: Proposed | undefined, have: ReadonlySet<string>): string {
+export function handedHtml(list: Proposed | undefined, have: ReadonlySet<string>, helper = false): string {
   const adding = list !== undefined ? picked(list, have).length : 0;
   const fresh = list?.items.filter((i) => !have.has(i.id)) ?? [];
   const old = (list?.items.length ?? 0) - fresh.length;
@@ -49,12 +49,13 @@ export function handedHtml(list: Proposed | undefined, have: ReadonlySet<string>
         ? `<h2 id="handed">${esc(list.category)}</h2>
           <p>You already have everything on this list.</p>
           ${back("Go to your list")}`
-        : `<h2 id="handed">A list for you: ${esc(list.category)}</h2>
-          <p>cycle-in shows what's due and keeps up with what you've done. It's free, with nothing to sign up for.</p>
+        : `<h2 id="handed">${helper ? "Here's what I'd add" : `A list for you: ${esc(list.category)}`}</h2>
+          <p>${helper ? "Change anything, and add only what you want." : "cycle-in shows what's due and keeps up with what you've done. It's free, with nothing to sign up for."}</p>
           ${proposedItemsHtml(list, fresh)}
           ${old > 0 ? `<p>You already have ${String(old)} more from it, which ${old === 1 ? "stays as it is" : "stay as they are"}.</p>` : ""}
           ${list.changing === undefined ? addForm(list, adding, fresh.length) : ""}
-          <p class="after">The list is yours: change it now or later, and nothing goes back to whoever sent it. <a href="#kept">Where your things are kept</a></p>`;
+          ${helper ? `<p class="after"><a href="#ask">← Back to the chat</a></p>` : ""}
+          <p class="after"${helper ? " hidden" : ""}>The list is yours: change it now or later, and nothing goes back to whoever sent it. <a href="#kept">Where your things are kept</a></p>`;
   return `
       <div class="board sharing">
         <div class="top"><h1><a href="#">cycle-in</a></h1></div>

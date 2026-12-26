@@ -31,7 +31,8 @@ import { setDemo } from "../shell/demo";
 import { MAX_HOWTO, cleanHowto } from "../core/howto";
 import { handOverHtml, handedHtml } from "./handover";
 import { addLabel } from "./proposed";
-import { handoverMessage, isHandover, listFrom, listOf } from "../core/handover";
+import { helperAdded, showAsk } from "./helper";
+import { handoverMessage, handoverUrl, isHandover, listFrom, listOf } from "../core/handover";
 import { change, changing, picked, propose, tick, type Proposed } from "../core/proposed";
 import { lastDoneText, othersHtml, sharingHtml, whenDone } from "./sharing";
 import { addInputs, outgoing, receive, shareFollowUps, shareInput, takeInputs, type SharedOffer } from "../core/shared";
@@ -186,6 +187,8 @@ interface UiState {
   researchError?: string;
   /** Story A1: what a link offers, as it's been changed so far, for as long as that link is open. */
   proposed?: { readonly from: string; readonly what: Proposed };
+  /** Story A3: the link the helper's own proposal opened. */
+  helperLink?: string;
   /** Story S1: the category being handed over. */
   handCat?: string;
   /** Story W15: clearing the old address's copy was asked for, and waits for a yes. */
@@ -1093,13 +1096,28 @@ const done = u?.kind === "done" && u.status === ui.status && !ui.statusError ? u
     if (isHandover(location.hash)) {
       // Story S1 (ADR-0061): over everything too, since it may be the first thing they see of cycle-in.
       histModel = undefined;
-      root.innerHTML = handedHtml(offered(), new Set(Object.keys(state.items)));
+      root.innerHTML = handedHtml(offered(), new Set(Object.keys(state.items)), ui.helperLink === location.hash);
       return;
     }
     if (location.hash === "#kept") {
       // Story O15: over everything, the QuickStart too; ← back returns to wherever that was.
       histModel = undefined;
       root.innerHTML = keptHtml(now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }));
+      return;
+    }
+    if (location.hash === "#ask" && !demo) {
+      histModel = undefined;
+      showAsk(root, {
+        items: () => {
+          const p = privacyOf(events, full);
+          return Object.values(state.items).filter((i) => !p.hidesItem(i.id));
+        },
+        open: (list) => {
+          const link = new URL(handoverUrl(appBase(), list)).hash;
+          ui.helperLink = link;
+          location.hash = link;
+        },
+      });
       return;
     }
     if (ui.quick !== undefined) {
@@ -1197,6 +1215,7 @@ const done = u?.kind === "done" && u.status === ui.status && !ui.statusError ? u
           <a href="#kept">Where your things are kept</a>
           <a href="#private">Demo mode</a>
           <a href="about.html">About</a>
+          ${demo ? "" : `<a href="#ask">Ask, a trial</a>`}
         </footer>
       </div>`;
 
@@ -3952,6 +3971,7 @@ const done = u?.kind === "done" && u.status === ui.status && !ui.statusError ? u
       const fresh = picked(list, new Set(Object.keys(state.items)));
       if (fresh.length === 0) return;
       delete ui.proposed;
+      if (ui.helperLink === location.hash) helperAdded(fresh.map((i) => i.name));
       if (changeCount(events) === 0) {
         // New to cycle-in: the chores first. Backups are asked about once there's something of theirs to
         // lose, and the quick starts stay under What next?.

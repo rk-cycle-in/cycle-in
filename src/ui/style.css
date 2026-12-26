@@ -1032,3 +1032,29 @@ html.peek .demo-bar { visibility: hidden; }
 .mark .name { overflow-wrap: anywhere; }
 .mark small { grid-column: 2; color: var(--ink-2); font-size: 0.85rem; }
 .bgd-list .mark { font-size: 0.875rem; }
+
+/* ── Story A3: the helper ─────────────────────────────────────────────── */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.said { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.75rem; }
+.said > li { max-width: 92%; overflow-wrap: anywhere; }
+.said p { margin: 0 0 0.6rem; }
+.said p:last-child { margin: 0; }
+.said .me { justify-self: end; background: #1f62b8; color: #fff; border-radius: 0.9rem; padding: 0.6rem 0.9rem; }
+.said .helper, .said .trouble, .said .offered, .said .findings { background: var(--panel-2); border: 1px solid var(--line); border-radius: 0.9rem; padding: 0.7rem 0.9rem; }
+.said .trouble { border-color: var(--overdue); }
+.said .offered ul { list-style: none; margin: 0 0 0.7rem; padding: 0; display: grid; gap: 0.5rem; }
+.said .offered small { display: block; color: var(--ink-2); }
+.said .offered .do, .ask-ideas .do { min-height: 2.75rem; font-size: 0.9rem; }
+.ask-ideas { display: grid; gap: 0.5rem; }
+.ask-ideas .do { text-align: left; line-height: 1.35; }
+.ask textarea { font: inherit; width: 100%; color: var(--ink); background: var(--panel-2); border: 1px solid var(--ink-3); border-radius: 0.5rem; padding: 0.6rem 0.75rem; }
+.ask > .form-actions:last-child { flex-wrap: wrap; }
+.ask > .form-actions:last-child .do { flex: 0 1 auto; }
+.said .cited, .said .findings ul, .said .findings ol { margin: 0 0 0.7rem; padding-left: 1.1rem; display: grid; gap: 0.5rem; }
+.said .cited small, .said .findings small { color: var(--ink-2); }
+.said .sub { margin: 0.6rem 0 0.3rem; }
+.said .findings h3 { margin: 0 0 0.5rem; }
+.said .findings summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; }
+.said .findings summary::before { content: "▸ "; white-space: pre; }
+.said .findings details[open] summary::before { content: "▾ "; }
+.said .findings pre { margin: 0.4rem 0 0; padding: 0.6rem; overflow-x: auto; border: 1px solid var(--line); border-radius: 0.5rem; font-size: 0.85rem; }
