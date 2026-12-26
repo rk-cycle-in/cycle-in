@@ -1,7 +1,7 @@
 // Story A3 (shell): asking Claude, with this device's own key. The library loads only when it's needed.
 import type Anthropic from "@anthropic-ai/sdk";
 import { HELPER_MODEL, PROPOSE, SEE_LIST, costOf } from "../core/helper";
-import { FINDINGS, FIND_STUDIES, RESEARCH_KIT_GUIDE, linksIn, lookedUp, searchWords, studiesText, type Source } from "../core/research";
+import { FINDINGS, FIND_STUDIES, RESEARCH_KIT_GUIDE, linksIn, lookedUp, searchWords, studiesText, unlinked, type Source, type Study } from "../core/research";
 import { findStudies } from "./europepmc";
 import { researchKitGuide } from "./researchkit";
 
@@ -13,6 +13,8 @@ export interface Answer {
   readonly cited: readonly Source[];
   /** What was searched for, in the order it was. */
   readonly searched: readonly string[];
+  /** Studies its search found, when what it said links to none of them. */
+  readonly unlinked: readonly Source[];
 }
 
 /** What the person decides, or sees, while it's answering. */
@@ -76,6 +78,7 @@ export async function ask(key: string, system: string, messages: Message[], asks
   const said: string[] = [];
   const cited: Source[] = [];
   const searched: string[] = [];
+  const studies: Study[] = [];
   const before = messages.length;
   try {
     for (let round = 0; ; round++) {
@@ -111,7 +114,8 @@ export async function ask(key: string, system: string, messages: Message[], asks
       if (res.stop_reason !== "tool_use") {
         // Cut off with something half asked for, which can't be carried on from.
         if (res.stop_reason === "pause_turn" || res.content.some((b) => b.type === "tool_use")) throw new HelperTrouble("That answer got too long. Try asking for a smaller piece of it.");
-        return { said: said.join("\n\n") || "I don't have an answer for that. Could you put it another way?", cited, searched };
+        const all = said.join("\n\n");
+        return { said: all || "I don't have an answer for that. Could you put it another way?", cited, searched, unlinked: unlinked(all, studies) };
       }
       const results: Anthropic.ToolResultBlockParam[] = [];
       for (const b of res.content) {
@@ -133,6 +137,7 @@ export async function ask(key: string, system: string, messages: Message[], asks
           try {
             const found = await findStudies(asked);
             asks.found(found.map((s) => s.link));
+            studies.push(...found.filter((s) => !studies.some((x) => x.link === s.link)));
             results.push({ type: "tool_result", tool_use_id: b.id, content: studiesText(found) });
           } catch {
             results.push({ type: "tool_result", tool_use_id: b.id, content: "The studies index didn't answer. Say so, and use the web if it helps.", is_error: true });

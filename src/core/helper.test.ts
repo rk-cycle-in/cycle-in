@@ -53,6 +53,8 @@ describe("the helper (A3)", () => {
     const q = testQuestions(doc);
     expect(q.length).toBeGreaterThanOrEqual(12);
     expect(q[0]?.ask).toContain("floss");
+    expect(q.filter((x) => x.planted !== "").map((x) => x.ask)).toEqual(["Is cold water better in the morning?"]);
+    expect(q.every((x) => !x.ask.includes("*("))).toBe(true);
   });
   it("counts a cent for each web search, and five times the price for a very long prompt", () => {
     expect(costOf({ input_tokens: 0, output_tokens: 0, server_tool_use: { web_search_requests: 3 } })).toBeCloseTo(0.03);

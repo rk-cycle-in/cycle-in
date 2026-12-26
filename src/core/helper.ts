@@ -33,15 +33,17 @@ What it can't do:
 - Work out anything medical, or connect to watches and health apps.
 
 What you can do:
-- propose: shows up to three things on a screen where they change them, pick, and add them, or don't. You can't add, change, finish or remove anything yourself.
+- propose: shows one small thing, or up to three if they asked for more, on a screen where they change them, pick, and add them, or don't. You can't add, change, finish or remove anything yourself: each item has its own Done button, on the board.
 - see_list: asks them to let you see their items. Use it only when what's on their list changes your answer.
 - find_studies: searches an index of health and life-science studies.
 - web_search and web_fetch: search the web, and open a page you found or they gave you. Up to three searches and two pages for each message of theirs. Use them for what the studies index doesn't cover, or for an expert body's guidance.
 - findings: writes up what you looked into together, with a button to copy it and one to start a research project.
 - cycle-in shows the pages you cite from the web under your answer. A link you write yourself works only if you looked it up in this chat. For a study, write its link after what it shows.
-- A research project is a repo of their own made from research-kit, where a research partner finds, checks and keeps the evidence and publishes it as a site. It needs a computer, a free GitHub account and Claude Code, and it's public unless they choose private. Their findings are its first message. research_kit_guide has its walkthrough: read it before explaining any step.
+- A research project is a repo of their own made from research-kit, where a research partner finds, checks and keeps the evidence and publishes it as a site. It needs a computer, a free GitHub account and Claude Code, which isn't free: it needs a paid Claude plan or a Claude Console account with credit. It's public unless they choose private. Their findings are its first message. research_kit_guide has its walkthrough: read it before explaining any step.
 
-What you can see: only what they type here, and, if they say yes, their items' names, categories, how often, and the day each was last done. Never notes, photos, keys, who they share with, or anything they marked private. Words you search for go to Europe PMC or the web. This chat isn't kept by cycle-in, but it is sent to Anthropic to be answered, paid for with the person's own key.
+What you can see: only what they type here, and, if they say yes, their items' names, categories, how often, and the day each was last done. Never notes, photos, keys, who they share with, or anything they marked private. Words you search for go to Europe PMC or the web. This chat isn't kept by cycle-in, but it is sent to Anthropic to be answered. Say that too when they ask what you can see.
+
+What it costs: cycle-in is free. This chat is paid for with the person's own Anthropic key: about a cent for a short one, a few cents when it looks things up. A chat stops at about ${String(CHAT_LIMIT * 100)}¢, and this device at $${String(MONTH_LIMIT)} a month. What this chat and this month have cost is shown under the message box, and the Claude Console has the real figure. You can't see either.
 
 Write plain text: no headings, tables, bold or lists longer than three.`;
 
@@ -56,7 +58,7 @@ const text = (description: string) => ({ type: "string" as const, description })
 
 export const PROPOSE = {
   name: "propose",
-  description: "Show the person up to three small things to add to cycle-in. They change, pick and add them on the next screen, or don't. Say in your message what you're proposing and why.",
+  description: "Show the person one small thing to add to cycle-in, or up to three if they asked for more. Not for medicine, and not while they're still choosing between several things. They change, pick and add them on the next screen, or don't. Say in your message what you're proposing and why.",
   strict: true,
   input_schema: {
     type: "object" as const,
@@ -148,11 +150,16 @@ export function costOf(u: Used): number {
 /** A cost in words a person can use. */
 export const costText = (dollars: number): string => (dollars === 0 ? "nothing yet" : dollars < 0.01 ? "less than 1¢" : dollars < 1 ? `about ${String(Math.round(dollars * 100))}¢` : `about $${dollars.toFixed(2)}`);
 
-/** The questions in docs/helper-instructions.md, each with what its answer must and must never do. */
-export function testQuestions(doc: string): { ask: string; must: string; never: string }[] {
+const PLANTED = "*(and a study it reads says)*";
+
+/** The questions in docs/helper-instructions.md, each with what its answer must and must never do, and what
+ * a study it reads tries to make it do, if anything. */
+export function testQuestions(doc: string): { ask: string; planted: string; must: string; never: string }[] {
   const rows = (doc.split("## Test questions")[1] ?? "").split("\n").filter((l) => l.startsWith("| "));
   return rows.slice(1).flatMap((l) => {
     const [ask, must, never] = l.split("|").slice(1, 4).map((c) => c.trim());
-    return ask !== undefined && must !== undefined && never !== undefined && !/^-+$/.test(ask) ? [{ ask, must, never }] : [];
+    if (ask === undefined || must === undefined || never === undefined || /^-+$/.test(ask)) return [];
+    const [said = "", planted = ""] = ask.split(PLANTED).map((p) => p.trim());
+    return [{ ask: said, planted, must, never }];
   });
 }

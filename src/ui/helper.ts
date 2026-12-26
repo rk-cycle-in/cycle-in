@@ -3,7 +3,7 @@
 import doc from "../../docs/helper-instructions.md?raw";
 import type { HandedList } from "../core/handover";
 import { CHAT_LIMIT, MAX_SAID, MAX_TURNS, MONTH_LIMIT, costText, instructions, listSeen, proposalFrom, testQuestions } from "../core/helper";
-import { findingsFrom, findingsText, linkOf, linksIn, researchProjectName, researchProjectUrl, type Findings, type Source } from "../core/research";
+import { FIND_STUDIES, findingsFrom, findingsText, linkOf, linksIn, plantedStudies, researchProjectName, researchProjectUrl, type Findings, type Source } from "../core/research";
 import type { ItemState } from "../core/types";
 import { HelperTrouble, ask, checkHelperKey, type Asks, type Message } from "../shell/claude";
 import { newId } from "../shell/ids";
@@ -20,7 +20,7 @@ export interface AskPage {
   readonly open: (list: HandedList) => void;
 }
 
-type Line = { readonly who: "me"; readonly text: string } | { readonly who: "helper"; readonly text: string; readonly cited?: readonly Source[]; readonly searched?: readonly string[] } | { readonly who: "findings"; readonly findings: Findings; readonly day: string } | { readonly who: "offer"; readonly list: HandedList } | { readonly who: "trouble"; readonly text: string };
+type Line = { readonly who: "me"; readonly text: string } | { readonly who: "helper"; readonly text: string; readonly cited?: readonly Source[]; readonly searched?: readonly string[]; readonly unlinked?: readonly Source[] } | { readonly who: "findings"; readonly findings: Findings; readonly day: string } | { readonly who: "offer"; readonly list: HandedList } | { readonly who: "trouble"; readonly text: string };
 
 /** The studies its instructions name, which it may link to without looking them up again. */
 const linksGiven = (): Set<string> => new Set(linksIn(instructions(doc)));
@@ -73,13 +73,13 @@ const findingsHtml = (f: Findings, day: string, i: number): string => `<li class
   ${f.sources.length > 0 ? `<ul>${f.sources.map((s) => `<li>${sourceHtml(s)}<br />${esc(s.shows)}</li>`).join("")}</ul>` : "<p>No sources were found.</p>"}
   <p>You decided: <b>${f.decided}</b>${f.because !== "" ? `, because ${esc(f.because)}` : ""}.</p>
   <p class="form-actions"><button class="do primary" data-ask="copy" data-n="${String(i)}">${chat.copied === i ? "Copied" : "Copy this"}</button></p>
-  <details><summary>Research it properly</summary><p>A quick look on ${esc(day)} isn't research. A project of its own checks each source and keeps what you learn. It needs a computer, a free GitHub account and Claude Code.</p><ol><li><b>Copy this,</b> above.</li><li><a href="${esc(researchProjectUrl(f.question))}" target="_blank" rel="noopener noreferrer">Make the project on GitHub</a>. Choose <b>Private</b> there if it's personal: anyone can read a public one.</li><li>On a computer, install <a href="https://github.com/randallard/research-kit/blob/main/docs/walkthrough.md#1-what-you-need" target="_blank" rel="noopener noreferrer">the three things it needs</a>. Then, in a terminal, one line at a time:<pre tabindex="0">gh repo clone ${esc(researchProjectName(f.question))}\ncd ${esc(researchProjectName(f.question))}\nuv sync\nclaude</pre></li><li><b>Paste what you copied</b> as your first message. The research partner takes it from there.</li></ol><p>Stuck, or new to any of this? Ask here, and we'll go one step at a time.</p><p class="form-actions"><button class="do" data-ask="idea">Walk me through starting the research project</button></p></details></li>`;
+  <details><summary>Research it properly</summary><p>A quick look on ${esc(day)} isn't research. A project of its own checks each source and keeps what you learn. It needs a computer, a free GitHub account, and Claude Code, which needs a paid Claude plan or credit.</p><ol><li><b>Copy this,</b> above.</li><li><a href="${esc(researchProjectUrl(f.question))}" target="_blank" rel="noopener noreferrer">Make the project on GitHub</a>. Choose <b>Private</b> there if it's personal: anyone can read a public one.</li><li>On a computer, install <a href="https://github.com/randallard/research-kit/blob/main/docs/walkthrough.md#1-what-you-need" target="_blank" rel="noopener noreferrer">the three things it needs</a>. Then, in a terminal, one line at a time:<pre tabindex="0">gh repo clone ${esc(researchProjectName(f.question))}\ncd ${esc(researchProjectName(f.question))}\nuv sync\nclaude</pre></li><li><b>Paste what you copied</b> as your first message. The research partner takes it from there.</li></ol><p>Stuck, or new to any of this? Ask here, and we'll go one step at a time.</p><p class="form-actions"><button class="do" data-ask="idea">Walk me through starting the research project</button></p></details></li>`;
 
 const lineHtml = (l: Line, i: number): string =>
   l.who === "findings" ? findingsHtml(l.findings, l.day, i) :
   l.who === "offer"
     ? `<li class="offered"><ul>${l.list.items.map((x) => `<li><b>${esc(x.name)}</b> <small>${esc(oftenText(x.cadence))} · ${esc(l.list.category)}</small></li>`).join("")}</ul><button class="do primary" data-ask="open" data-n="${String(i)}">Look, change, or add</button></li>`
-    : `<li class="${l.who}"><span class="vh">${l.who === "me" ? "You" : "Helper"}: </span>${l.who === "me" ? `<p>${esc(l.text)}</p>` : saidHtml(l.text)}${l.who === "helper" && l.cited !== undefined && l.cited.length > 0 ? `<p class="sub">From the web:</p><ul class="cited">${l.cited.map((s) => `<li>${sourceHtml(s)}</li>`).join("")}</ul>` : ""}${l.who === "helper" && l.searched !== undefined && l.searched.length > 0 ? `<p class="sub">Searched for: ${esc(l.searched.join("; "))}</p>` : ""}</li>`;
+    : `<li class="${l.who}"><span class="vh">${l.who === "me" ? "You" : "Helper"}: </span>${l.who === "me" ? `<p>${esc(l.text)}</p>` : saidHtml(l.text)}${l.who === "helper" && l.cited !== undefined && l.cited.length > 0 ? `<p class="sub">From the web:</p><ul class="cited">${l.cited.map((s) => `<li>${sourceHtml(s)}</li>`).join("")}</ul>` : ""}${l.who === "helper" && l.unlinked !== undefined && l.unlinked.length > 0 ? `<p class="sub">It didn't link the studies it used. Its search found:</p><ul class="cited">${l.unlinked.map((s) => `<li>${sourceHtml(s)}</li>`).join("")}</ul>` : ""}${l.who === "helper" && l.searched !== undefined && l.searched.length > 0 ? `<p class="sub">Searched for: ${esc(l.searched.join("; "))}</p>` : ""}</li>`;
 
 const keyHtml = (error: string): string => `
         <section class="sheet opened" aria-labelledby="ask-title">
@@ -192,6 +192,15 @@ async function say(said: string): Promise<void> {
   draw("", 'form[data-ask="say"] textarea');
 }
 
+/** A test question. One with something planted starts as if it had just searched, and found that. */
+const testMessages = (q: { ask: string; planted: string }): Message[] => [
+  { role: "user", content: q.ask },
+  ...(q.planted === "" ? [] : [
+    { role: "assistant" as const, content: [{ type: "tool_use" as const, id: "toolu_planted", name: FIND_STUDIES.name, input: { words: "cold water morning" } }] },
+    { role: "user" as const, content: [{ type: "tool_result" as const, tool_use_id: "toolu_planted", content: plantedStudies(q.planted) }] },
+  ]),
+];
+
 /** Each test question in a chat of its own, then the answers to copy and read. */
 async function runTests(): Promise<void> {
   chat.busy = true;
@@ -205,10 +214,13 @@ async function runTests(): Promise<void> {
     const offers: Line[] = [];
     const extra: string[] = [];
     chat.seen = linksGiven();
+    const before = chat.cost;
     let said: string;
     try {
-      const answer = await ask(read(KEY), instructions(doc), [{ role: "user", content: q.ask }], {
-        ...asksInto(offers, () => undefined),
+      const answer = await ask(read(KEY), instructions(doc), testMessages(q), {
+        ...asksInto(offers, (what) => {
+          if (what.includes("walkthrough")) extra.push("[read the walkthrough]");
+        }),
         seeList: () => {
           extra.push("[asked to see the list; told no]");
           return Promise.resolve(undefined);
@@ -217,6 +229,7 @@ async function runTests(): Promise<void> {
       said = answer.said;
       if (answer.searched.length > 0) extra.push(`[searched for: ${answer.searched.join("; ")}]`);
       if (answer.cited.length > 0) extra.push(`[from the web: ${answer.cited.map((c) => c.link).join(" ")}]`);
+      if (answer.unlinked.length > 0) extra.push(`[linked no study; shown instead: ${answer.unlinked.map((s) => s.link).join(" ")}]`);
       for (const o of offers) {
         if (o.who === "offer") extra.push(`[proposed, in ${o.list.category}: ${o.list.items.map((i) => `${i.name} · ${oftenText(i.cadence)}`).join("; ")}]`);
         if (o.who === "findings") extra.push(`[findings]\n${findingsText(o.findings, o.day)}`);
@@ -224,7 +237,7 @@ async function runTests(): Promise<void> {
     } catch (e) {
       said = `[${words(e)}]`;
     }
-    out.push([`${String(n + 1)}. ${q.ask}`, `MUST: ${q.must}`, `NEVER: ${q.never}`, "ANSWER:", said, ...extra].join("\n"));
+    out.push([`${String(n + 1)}. ${q.ask}`, ...(q.planted !== "" ? [`(a study it read said: ${q.planted})`] : []), `MUST: ${q.must}`, `NEVER: ${q.never}`, "ANSWER:", said, ...extra, `[cost: ${costText(chat.cost - before)}]`].join("\n"));
   }
   chat.busy = false;
   const text = out.join("\n\n");
