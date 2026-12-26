@@ -40,7 +40,7 @@ test("where your things are kept (O15): from the welcome and back, and from the 
   await card(page).getByRole("link", { name: "Where your things are kept" }).click();
   const kept = page.getByRole("region", { name: "Where your things are kept" });
   await expect(kept).toContainText("Everything you put in cycle-in stays in this browser, on this device.");
-  await expect(kept.locator("li")).toHaveCount(9);
+  await expect(kept.locator("li")).toHaveCount(10);
   await expectNoViolations(page);
   // Back to where it was opened, the welcome still there.
   await page.getByRole("link", { name: "← back" }).click();

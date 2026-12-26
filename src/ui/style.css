@@ -1046,10 +1046,32 @@ html.peek .demo-bar { visibility: hidden; }
 .said .offered small { display: block; color: var(--ink-2); }
 .said .offered .do, .ask-ideas .do { min-height: 2.75rem; font-size: 0.9rem; }
 .ask-ideas { display: grid; gap: 0.5rem; }
+.ask > details > summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; }
+.ask > details > summary::before { content: "▸ "; white-space: pre; }
+.ask > details[open] > summary::before { content: "▾ "; }
 .ask-ideas .do { text-align: left; line-height: 1.35; }
 .ask textarea { font: inherit; width: 100%; color: var(--ink); background: var(--panel-2); border: 1px solid var(--ink-3); border-radius: 0.5rem; padding: 0.6rem 0.75rem; }
-.ask > .form-actions:last-child { flex-wrap: wrap; }
-.ask > .form-actions:last-child .do { flex: 0 1 auto; }
+.ask > .form-actions { flex-wrap: wrap; margin: 0.75rem 0; }
+.ask > .form-actions:empty { display: none; }
+.ask > .form-actions .do { flex: 0 1 auto; min-height: 2.75rem; font-size: 0.9rem; }
+.ask h3 { margin: 1.25rem 0 0.6rem; font-size: 0.95rem; }
+.ask .said:empty { display: none; }
+.ask .itemform .form-actions { align-items: center; }
+.ask [data-ask="say"] { margin-bottom: 1rem; }
+.ask [data-ask="say"] .primary { flex: 0 0 7rem; }
+.ask > details > p { color: var(--ink-2); margin: 0 0 1rem; }
+.ask .left { color: var(--ink-2); }
+.ask > details { border-top: 1px solid var(--line); }
+.ask > details > :last-child { margin-bottom: 1rem; }
+/* Where the words go (A6): the first stop is the colour of what they say, and the server's is hollow,
+ * because it keeps nothing. */
+.route { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; gap: 0.9rem; }
+.route li { position: relative; padding-left: 1.75rem; color: var(--ink-2); }
+.route b { color: var(--ink); }
+.route li::before { content: ""; position: absolute; z-index: 1; left: 0; top: 0.3rem; width: 0.9rem; height: 0.9rem; border-radius: 50%; border: 2px solid var(--ink-3); background: var(--ink-3); }
+.route li:first-child::before { background: #1f62b8; border-color: #1f62b8; }
+.route .keeps-none::before { background: var(--panel); }
+.route li:not(:last-child)::after { content: ""; position: absolute; left: calc(0.45rem - 1px); top: 1.2rem; bottom: -1.2rem; width: 2px; background: var(--line); }
 .said .cited, .said .findings ul, .said .findings ol { margin: 0 0 0.7rem; padding-left: 1.1rem; display: grid; gap: 0.5rem; }
 .said .cited small, .said .findings small { color: var(--ink-2); }
 .said .sub { margin: 0.6rem 0 0.3rem; }

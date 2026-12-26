@@ -84,6 +84,76 @@ export function sentFrom(body: unknown): Sent | undefined {
   return read.length === results.length ? { ...carried, kind: "results", results: read } : undefined;
 }
 
+// ── What the app makes of an answer ─────────────────────────────────────────
+
+export type Part = { readonly kind: "text"; readonly text: string } | { readonly kind: "ask"; readonly id: string; readonly name: string; readonly input: unknown };
+export interface Reply {
+  readonly parts: readonly Part[];
+  readonly stopped: "done" | "asked" | "refused" | "cut-off";
+  readonly messagesLeft: number;
+  readonly chat?: Sealed;
+}
+
+/** The server's answer, if it's as the contract says. */
+export function replyFrom(body: unknown): Reply | undefined {
+  const parts = get(body, "parts");
+  const stopped = get(body, "stopped");
+  const left = get(body, "messagesLeft");
+  const state = get(get(body, "chat"), "state");
+  const seal = get(get(body, "chat"), "seal");
+  if (!Array.isArray(parts) || typeof left !== "number" || !Number.isInteger(left)) return undefined;
+  if (stopped !== "done" && stopped !== "asked" && stopped !== "refused" && stopped !== "cut-off") return undefined;
+  const read = parts.flatMap((p): Part[] => {
+    const [kind, text, id, name] = [get(p, "kind"), get(p, "text"), get(p, "id"), get(p, "name")];
+    if (kind === "text" && typeof text === "string") return [{ kind, text }];
+    return kind === "ask" && typeof id === "string" && typeof name === "string" ? [{ kind, id, name, input: get(p, "input") }] : [];
+  });
+  const chat = typeof state === "string" && typeof seal === "string" ? { chat: { state, seal } } : {};
+  // There's no going on without the chat, or with nothing to answer.
+  if (read.length !== parts.length || ((stopped === "done" || stopped === "asked") && chat.chat === undefined) || (stopped === "asked" && !read.some((p) => p.kind === "ask"))) return undefined;
+  return { parts: read, stopped, messagesLeft: left, ...chat };
+}
+
+const isProblem = (kind: string): kind is ProblemKind => Object.hasOwn(PROBLEMS, kind);
+
+/** Which problem it is; `broken` when it doesn't say. */
+export function problemIn(body: unknown): ProblemKind {
+  const type = get(body, "type");
+  const kind = typeof type === "string" ? type.replace("urn:cycle-in:problem:", "") : "";
+  return isProblem(kind) ? kind : "broken";
+}
+
+/** What to tell the person, and what they can do about it. */
+export function problemWords(kind: ProblemKind): string {
+  switch (kind) {
+    case "used-up":
+      return "The free sample is used up until next month.";
+    case "asked-too-often":
+      return "That's enough of the free sample from here for today. Try again tomorrow.";
+    case "chat-over":
+    case "chat-not-valid":
+    case "too-big":
+      return "This chat can't go any further. Start a new one.";
+    case "no-answer":
+      return "Claude didn't answer. Try again in a minute.";
+    case "not-set-up":
+      return "The free sample is closed just now.";
+    case "bad-request":
+    case "not-from-cycle-in":
+    case "not-found":
+    case "method-not-allowed":
+    case "not-json":
+    case "broken":
+      return "Something went wrong with the free sample. Try again in a minute.";
+  }
+}
+
+/** How many of the sample's messages this device has left, from what it wrote down. */
+export function sampleLeft(used: string): number {
+  const n = Number(used);
+  return Number.isInteger(n) && n >= 0 ? Math.max(0, SAMPLE_TURNS - n) : 0;
+}
+
 // ── The chat, which the app holds and the server seals ──────────────────────
 
 /** As much of a message as is read here. The rest is carried as it came. */

@@ -1,17 +1,23 @@
 // Story A3, the helper (trial): the Ask page. It draws and looks after itself; the chat is kept only
 // while cycle-in is open.
 import doc from "../../docs/helper-instructions.md?raw";
+import { DEFAULT_CONFIG } from "../core/config";
 import type { HandedList } from "../core/handover";
-import { CHAT_LIMIT, addedNote, MAX_SAID, MAX_TURNS, MONTH_LIMIT, costText, instructions, listSeen, proposalFrom, testQuestions } from "../core/helper";
+import { CHAT_LIMIT, MAX_SAID, MAX_TURNS, MONTH_LIMIT, SAMPLE_TURNS, addedNote, costText, instructions, listSeen, proposalFrom, testQuestions } from "../core/helper";
 import { FIND_STUDIES, findingsFrom, findingsText, linkOf, linksIn, plantedStudies, researchProjectName, researchProjectUrl, type Findings, type Source } from "../core/research";
+import { sampleLeft, type Sealed } from "../core/sample";
 import type { ItemState } from "../core/types";
-import { HelperTrouble, ask, checkHelperKey, type Asks, type Message } from "../shell/claude";
+import { ask, checkHelperKey, type Message } from "../shell/claude";
+import { HelperTrouble, type Answer, type Asks } from "../shell/helpertools";
+import { SampleTrouble, askSample, sampleOpen } from "../shell/sample";
 import { newId } from "../shell/ids";
 import { copyText } from "../shell/share";
 import { esc, oftenText } from "./format";
 
 const KEY = "cycle-in.helper-key";
 const SPENT = "cycle-in.helper-spent";
+/** How many of the free sample's messages this device has sent (A6). */
+const SAMPLED = "cycle-in.sample-used";
 
 export interface AskPage {
   /** Everything on the list that isn't private, read when it's asked for. */
@@ -25,9 +31,11 @@ type Line = { readonly who: "me"; readonly text: string } | { readonly who: "hel
 /** The studies its instructions name, which it may link to without looking them up again. */
 const linksGiven = (): Set<string> => new Set(linksIn(instructions(doc)));
 
-const chat: { lines: Line[]; messages: Message[]; turns: number; cost: number; busy: boolean; draft: string; note: string; doing: string; seen: Set<string>; copied: number; seeList?: (yes: boolean) => void } = {
-  lines: [], messages: [], turns: 0, cost: 0, busy: false, draft: "", note: "", doing: "", seen: linksGiven(), copied: -1,
+const chat: { lines: Line[]; messages: Message[]; turns: number; cost: number; busy: boolean; draft: string; added: readonly string[]; doing: string; seen: Set<string>; copied: number; seeList?: (yes: boolean) => void } = {
+  lines: [], messages: [], turns: 0, cost: 0, busy: false, draft: "", added: [], doing: "", seen: linksGiven(), copied: -1,
 };
+/** The free sample: whether it's open, once that's known, and the chat so far, which the server sealed. */
+const sample: { open?: "open" | "closed" | "none"; checking: boolean; chat?: Sealed } = { checking: false };
 let at: { root: HTMLElement; page: AskPage } | undefined;
 
 const read = (k: string): string => {
@@ -58,7 +66,7 @@ const spend = (dollars: number): void => {
 
 /** Called when things from a proposal were added, so the helper hears of it with the next message. */
 export function helperAdded(names: readonly string[]): void {
-  chat.note = addedNote(names);
+  chat.added = names;
 }
 
 /** Words as they were said. A web address is shown whole, and is a link only if it was looked up in this
@@ -81,40 +89,75 @@ const lineHtml = (l: Line, i: number): string =>
     ? `<li class="offered"><ul>${l.list.items.map((x) => `<li><b>${esc(x.name)}</b> <small>${esc(oftenText(x.cadence))} · ${esc(l.list.category)}</small></li>`).join("")}</ul><button class="do primary" data-ask="open" data-n="${String(i)}">Look, change, or add</button></li>`
     : `<li class="${l.who}"><span class="vh">${l.who === "me" ? "You" : "Helper"}: </span>${l.who === "me" ? `<p>${esc(l.text)}</p>` : saidHtml(l.text)}${l.who === "helper" && l.cited !== undefined && l.cited.length > 0 ? `<p class="sub">From the web:</p><ul class="cited">${l.cited.map((s) => `<li>${sourceHtml(s)}</li>`).join("")}</ul>` : ""}${l.who === "helper" && l.unlinked !== undefined && l.unlinked.length > 0 ? `<p class="sub">It didn't link the studies it used. Its search found:</p><ul class="cited">${l.unlinked.map((s) => `<li>${sourceHtml(s)}</li>`).join("")}</ul>` : ""}${l.who === "helper" && l.searched !== undefined && l.searched.length > 0 ? `<p class="sub">Searched for: ${esc(l.searched.join("; "))}</p>` : ""}</li>`;
 
-const keyHtml = (error: string): string => `
-        <section class="sheet opened" aria-labelledby="ask-title">
-          <h2 id="ask-title">Ask cycle-in, a trial</h2>
-          <p>A helper that talks things through, looks into what you've heard, and suggests something small to add. It answers with Claude, from Anthropic, using your own key. A short chat costs about a cent, and more when it looks things up.</p>
-          <p><b>What you type here is sent to Anthropic.</b> Your list isn't, unless you say yes when it asks. It can't add or change anything itself. When it looks something up, the words it searches for go to Europe PMC, a free index of studies, or to the web, and it shows you them.</p>
+/** Asks once whether the free sample is open, if this device has any of it left. */
+async function lookForSample(): Promise<void> {
+  if (sample.checking || sample.open !== undefined || read(KEY) !== "" || DEFAULT_CONFIG.sampleUrl === "" || sampleLeft(read(SAMPLED)) === 0) return;
+  sample.checking = true;
+  sample.open = await sampleOpen(DEFAULT_CONFIG.sampleUrl);
+  sample.checking = false;
+  draw();
+}
+
+const keyForm = (error: string): string => `
+          <p>It answers with Claude, from Anthropic. A short chat costs about a cent, and more when it looks things up. What you type goes straight to Anthropic. The words it looks up go to Europe PMC, a free index of studies, or to the web, and you'll see them.</p>
           <form data-ask="key" class="itemform">
             <label>Your key <input type="password" name="key" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="sk-ant-…" /></label>
             <p>It stays in this browser, and is never in your backups. Use one with a spending limit and an end date.</p>
             <p class="form-error" role="alert">${esc(error)}</p>
-            <p class="form-actions"><button class="do primary" type="submit">Save the key</button></p>
-          </form>
-        </section>`;
+            <p class="form-actions"><button class="do${sample.open === "open" && sampleLeft(read(SAMPLED)) > 0 ? "" : " primary"}" type="submit">Save the key</button></p>
+          </form>`;
 
-function chatHtml(): string {
-  const over = chat.turns >= MAX_TURNS;
-  const dear = chat.cost >= CHAT_LIMIT;
-  const broke = spentThisMonth() >= MONTH_LIMIT;
+/** The three places what they type goes, in order. The middle one is drawn hollow: it keeps nothing. */
+const ROUTE = `<ol class="route">
+            <li><b>You</b> type it here. Your list goes only if you say yes when it asks.</li>
+            <li class="keeps-none"><b>cycle-in's small server</b> passes it on, and keeps none of it.</li>
+            <li><b>Anthropic's Claude</b> answers. Anthropic has its own terms, so leave out names and anything private.</li>
+          </ol>
+          <p class="sub">If it looks something up, those words go to Europe PMC, a free index of studies, and you'll see them.</p>`;
+
+const WHAT = "Tell it about a habit you want, or something you've heard is good for you. It talks it through, looks up studies, and suggests something small. You decide what's added.";
+
+const howMany = (left: number): string => (left === 1 ? "1 free message" : `${String(left)} free messages`);
+
+/** Why they can't type any more, with what they can do; empty while they can. */
+function stopped(own: boolean): string {
+  if (own) {
+    if (spentThisMonth() >= MONTH_LIMIT) return `<p>That's $${String(MONTH_LIMIT)} on this device this month, so it stops here until next month.</p>`;
+    return chat.turns >= MAX_TURNS || chat.cost >= CHAT_LIMIT ? "<p>That's a full chat. Start another whenever you like.</p>" : "";
+  }
+  const last = sampleLeft(read(SAMPLED)) === 0;
+  return last || sample.open === "closed" ? `<p>${last ? "<b>That was your last free message.</b> " : ""}You can carry on with a key of your own, at about a cent for a short chat. That starts a new chat, so copy anything you want to keep first.</p>` : "";
+}
+
+const sayForm = (own: boolean, left: number): string => `<form data-ask="say" class="itemform"><label><span class="vh">Your message</span><textarea name="said" rows="3" maxlength="${String(MAX_SAID)}" required placeholder="Type here"${chat.busy ? " disabled" : ""}>${esc(chat.draft)}</textarea></label><p class="form-actions"><button class="do primary" type="submit"${chat.busy ? " disabled" : ""}>Send</button>${own ? "" : `<span class="left">${howMany(left)}${chat.lines.length === 0 && left === SAMPLE_TURNS ? ", no account needed" : " left"}</span>`}</p></form>`;
+
+/** The chat, with a key of their own or the free sample. Before anything's said, the sample's shows where
+ * the words will go, above anything that sends them. */
+function chatHtml(own: boolean, error: string): string {
+  const stop = chat.busy ? "" : stopped(own);
+  const left = sampleLeft(read(SAMPLED));
+  const fresh = chat.lines.length === 0;
   return `
         <section class="sheet opened ask" aria-labelledby="ask-title">
-          <h2 id="ask-title">What would you like to keep up with?</h2>
-          ${chat.lines.length === 0 ? `<p>Say it however it comes, even if you're not sure yet.</p><p class="ask-ideas">${["Will this help me remember to floss?", "I've heard a glass of water first thing in the morning is good for you. Is that true, and should I make a habit of it?"].map((t) => `<button class="do" data-ask="idea">${esc(t)}</button>`).join("")}</p>` : ""}
+          <h2 id="ask-title"${fresh ? "" : ' class="vh"'}>${fresh ? "What would you like to keep up with?" : "Your chat"}</h2>
+          ${fresh ? `<p>${WHAT}</p>${own ? "" : `<h3>Where your words go</h3>${ROUTE}`}<h3>Ask it</h3><p class="ask-ideas">${["Will this help me remember to floss?", "I've heard a glass of water first thing in the morning is good for you. Is that true, and should I make a habit of it?"].map((t) => `<button class="do" data-ask="idea">${esc(t)}</button>`).join("")}</p>` : ""}
           <ol class="said" aria-live="polite">${chat.lines.map(lineHtml).join("")}${chat.busy && chat.seeList === undefined ? `<li class="helper"><p>${esc(chat.doing || "Thinking… Looking things up can take a minute.")}</p></li>` : ""}</ol>
           ${chat.seeList !== undefined ? `<div role="group" aria-label="Let it see my list?"><p><b>Let it see my list?</b> It gets each item's name, category, how often, and the day you last did it. Never notes, or anything you marked private.</p><p class="form-actions"><button class="do primary" data-ask="yes">Yes, this once</button><button class="do" data-ask="no">No</button></p></div>` : ""}
-          ${
-            broke
-              ? `<p>That's $${String(MONTH_LIMIT)} on this device this month, so it stops here until next month.</p>`
-              : over || dear
-                ? `<p>That's a full chat. Start another whenever you like.</p>`
-                : `<form data-ask="say" class="itemform"><label><span class="vh">Your message</span><textarea name="said" rows="3" maxlength="${String(MAX_SAID)}" required placeholder="Type here"${chat.busy ? " disabled" : ""}>${esc(chat.draft)}</textarea></label><p class="form-actions"><button class="do primary" type="submit"${chat.busy ? " disabled" : ""}>Send</button></p></form>`
-          }
-          <p class="sub">This chat: ${costText(chat.cost)}. This month on this device: ${costText(spentThisMonth())}. An estimate; the Claude Console has the real figure.</p>
-          <p class="form-actions">${chat.lines.length > 0 && !chat.busy ? `<button class="do" data-ask="new">New chat</button>` : ""}<button class="do" data-ask="tests"${chat.busy ? " disabled" : ""}>Run the test questions</button><button class="do" data-ask="forget"${chat.busy ? " disabled" : ""}>Forget my key</button></p>
+          ${stop !== "" ? stop : sayForm(own, left)}
+          ${own ? `<p class="sub">This chat: ${costText(chat.cost)}. This month on this device: ${costText(spentThisMonth())}. An estimate; the Claude Console has the real figure.</p>` : ""}
+          <p class="form-actions">${!fresh && !chat.busy && (own || stop === "") ? `<button class="do" data-ask="new">New chat</button>` : ""}${own ? `<button class="do" data-ask="tests"${chat.busy ? " disabled" : ""}>Run the test questions</button><button class="do" data-ask="forget"${chat.busy ? " disabled" : ""}>Forget my key</button>` : ""}</p>
+          ${own ? "" : `${fresh ? "" : `<details><summary>Where your words go</summary>${ROUTE}</details>`}<details${stop !== "" || error !== "" ? " open" : ""}><summary>Use a key of your own</summary>${keyForm(error)}</details>`}
         </section>`;
 }
+
+/** With no sample to offer, and no key yet. */
+const keyHtml = (error: string): string => `
+        <section class="sheet opened ask" aria-labelledby="ask-title">
+          <h2 id="ask-title">Ask cycle-in</h2>
+          <p>${WHAT}</p>
+          ${sample.checking ? `<p role="status">Seeing whether the free sample is open…</p>` : `${sampleLeft(read(SAMPLED)) === 0 ? "<p>You've used the free sample on this device.</p>" : sample.open === "closed" ? "<p>The free sample is used up or closed for now. It starts again each month.</p>" : ""}
+          <h3>Use a key of your own</h3>${keyForm(error)}`}
+        </section>`;
 
 function draw(error = "", focus = ""): void {
   if (at === undefined || location.hash !== "#ask") return;
@@ -122,7 +165,7 @@ function draw(error = "", focus = ""): void {
   root.innerHTML = `
       <div class="board sharing">
         <div class="top"><h1><a href="#">cycle-in</a></h1><nav><a href="#">← board</a></nav></div>
-        <div class="stack">${read(KEY) === "" ? keyHtml(error) : chatHtml()}</div>
+        <div class="stack">${read(KEY) !== "" ? chatHtml(true, "") : chat.lines.length > 0 || (sample.open === "open" && sampleLeft(read(SAMPLED)) > 0) ? chatHtml(false, error) : keyHtml(error)}</div>
       </div>`;
   if (focus !== "") root.querySelector<HTMLElement>(focus)?.focus();
   root.querySelector(".said > li:last-child")?.scrollIntoView({ block: "nearest" });
@@ -149,6 +192,14 @@ const asksInto = (offers: Line[], doing: (what: string) => void): Omit<Asks, "se
 
 const words = (e: unknown): string => (e instanceof HelperTrouble ? e.message : "That didn't work. Try again.");
 
+/** Asks through the free sample, and writes down that a message of it is used. */
+async function sayToSample(said: string, asks: Asks): Promise<Answer> {
+  const answer = await askSample(DEFAULT_CONFIG.sampleUrl, said, chat.added, sample.chat, asks);
+  sample.chat = answer.chat;
+  write(SAMPLED, String(SAMPLE_TURNS - sampleLeft(read(SAMPLED)) + 1));
+  return answer;
+}
+
 async function say(said: string): Promise<void> {
   const page = at?.page;
   if (chat.busy || page === undefined || said === "") return;
@@ -156,15 +207,15 @@ async function say(said: string): Promise<void> {
   chat.draft = "";
   chat.lines.push({ who: "me", text: said });
   const start = chat.lines.length;
-  const note = chat.note;
-  chat.messages.push({ role: "user", content: note !== "" ? `${note}\n\n${said}` : said });
+  const own = read(KEY) !== "";
+  if (own) chat.messages.push({ role: "user", content: chat.added.length > 0 ? `${addedNote(chat.added)}\n\n${said}` : said });
   const offers: Line[] = [];
   // A link they give is one it can open.
   for (const u of linksIn(said)) chat.seen.add(u);
   chat.doing = "";
   draw();
   try {
-    const answer = await ask(read(KEY), instructions(doc), chat.messages, {
+    const asks: Asks = {
       ...asksInto(offers, (what) => {
         chat.doing = what;
         draw();
@@ -178,13 +229,17 @@ async function say(said: string): Promise<void> {
         draw();
         return yes ? listSeen(page.items()) : undefined;
       },
-    }, spend);
+    };
+    const answer = own ? await ask(read(KEY), instructions(doc), chat.messages, asks, spend) : await sayToSample(said, asks);
     chat.turns++;
-    chat.note = "";
+    chat.added = [];
     chat.lines.push({ who: "helper", ...answer, text: answer.said }, ...offers);
   } catch (e) {
-    chat.messages.pop();
-    chat.lines.length = start - 1;
+    if (own) chat.messages.pop();
+    const shut = e instanceof SampleTrouble && (e.kind === "used-up" || e.kind === "asked-too-often" || e.kind === "not-set-up");
+    if (shut) sample.open = "closed";
+    // There's no box to put it back in once the sample is shut, so it stays where they said it.
+    chat.lines.length = shut ? start : start - 1;
     chat.lines.push({ who: "trouble", text: words(e) });
     chat.draft = said;
   }
@@ -247,7 +302,8 @@ async function runTests(): Promise<void> {
 }
 
 function newChat(): void {
-  Object.assign(chat, { lines: [], messages: [], turns: 0, cost: 0, draft: "", note: "", doing: "", seen: linksGiven(), copied: -1 });
+  Object.assign(chat, { lines: [], messages: [], turns: 0, cost: 0, draft: "", added: [], doing: "", seen: linksGiven(), copied: -1 });
+  delete sample.chat;
 }
 
 export function showAsk(root: HTMLElement, page: AskPage): void {
@@ -293,10 +349,11 @@ export function showAsk(root: HTMLElement, page: AskPage): void {
       checkHelperKey(key.trim()).then(
         () => {
           write(KEY, key.trim());
+          newChat();
           draw("", "textarea");
         },
         (err: unknown) => {
-          draw(words(err), "input");
+          draw(words(err), 'input[name="key"]');
         }
       );
     });
@@ -305,5 +362,6 @@ export function showAsk(root: HTMLElement, page: AskPage): void {
   const typed = root.querySelector<HTMLTextAreaElement>('form[data-ask="say"] textarea')?.value;
   if (typed !== undefined) chat.draft = typed;
   at = { root, page };
+  void lookForSample();
   draw();
 }

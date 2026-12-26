@@ -196,8 +196,9 @@ Two honest caveats:
 
 ## Secrets and configuration
 
-cycle-in has none today: it is a static site whose data stays in the browser, and
-`.env.example` says so. These rules hold the day that changes.
+The app has none: it is a static site whose data stays in the browser. The free sample's server has
+two ([ADR-0082](../../../docs/adr/0082-the-free-sample-has-a-small-server-of-its-own.md)), kept in
+Cloudflare's secret store and named in `.env.example`.
 
 - **Secrets come from the environment**, one variable per secret, or from the platform's secret
   store. Never from committed code, config, scripts, docs, ADRs, journals or test fixtures.

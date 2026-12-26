@@ -534,7 +534,7 @@ it.*
   Claude Code on the web, with nothing installed. If it does, the walkthrough gets a second, shorter way in. If it
   doesn't, the helper has to say *"this next part needs a computer"* before they start.
 
-### A6. A free sample, on Ryan's key: the server is built and not deployed, 2026-12-26 ([journal](journal/2026-12-26-1-the-free-samples-server.md))
+### A6. A free sample, on Ryan's key: built and not deployed, 2026-12-26 ([the server](journal/2026-12-26-1-the-free-samples-server.md), [the app](journal/2026-12-26-2-the-free-sample-in-the-app.md))
 *As someone curious, I want to try the helper once without an account or a card.*
 - **One short chat for each device,** about 12 messages, on Haiku. Then: *carry on with a key of your own* (A2).
 - **$5 a month at the most,** set on a workspace of its own at Anthropic, so nothing in cycle-in can go past it. By the

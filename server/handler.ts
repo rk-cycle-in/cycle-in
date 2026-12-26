@@ -3,7 +3,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { HELPER_MODEL, MAX_WRITTEN, PROPOSE, SAMPLE_TURNS, SEE_LIST, costOf } from "../src/core/helper";
 import { FINDINGS, FIND_STUDIES, RESEARCH_KIT_GUIDE } from "../src/core/research";
-import { MAX_BODY, correlationOf, dayOf, mostFor, nanoOf, networkOf, nextIn, problemBody, sentFrom, turnsIn, type Chat, type ProblemKind } from "../src/core/sample";
+import { MAX_BODY, correlationOf, dayOf, mostFor, nanoOf, networkOf, nextIn, problemBody, sentFrom, turnsIn, type Chat, type Part, type ProblemKind } from "../src/core/sample";
 import type { Count, Counted } from "./counter";
 import { isSealed, sealOf } from "./seal";
 
@@ -20,7 +20,6 @@ export interface Around {
   readonly newId: () => string;
   readonly log: (line: string) => void;
 }
-type Part = { readonly kind: "text"; readonly text: string } | { readonly kind: "ask"; readonly id: string; readonly name: string; readonly input: unknown };
 type Held = Chat<Anthropic.MessageParam>;
 
 /** A problem to tell the app about, thrown from wherever it's found. */

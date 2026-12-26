@@ -14,6 +14,10 @@ export const KEPT_NETWORK: readonly { readonly file: string; readonly what: stri
     what: "<b>Anthropic</b>, only if you've given this device a key for the helper: what you type on the Ask page, what it answers and what it looks up (Anthropic does the web searches), and, each time you say yes, your items' names, categories, how often, and the day you last did each. Never your notes or photos, or anything marked private.",
   },
   {
+    file: "src/shell/sample.ts",
+    what: "<b>The helper's free sample</b>, only if you start it: what you type on the Ask page, what it answers and what it looks up, and your items if you say yes, as for Anthropic above. It goes through a small server of cycle-in's to Anthropic. The server keeps none of it, only how much was spent and how often each connection asked that day.",
+  },
+  {
     file: "src/shell/europepmc.ts",
     what: "<b>Europe PMC</b>, a free index of studies, when the helper looks something up for you: it gets the words searched for, which are shown with the answer.",
   },
@@ -45,7 +49,7 @@ export function keptHtml(dateStr: string): string {
         </div>
         <section class="panel" aria-labelledby="kept-title">
           <header><h2 id="kept-title">Where your things are kept</h2></header>
-          <p><b>Everything you put in cycle-in stays in this browser, on this device.</b> Your items, check-ins, times, notes and photos are never sent to cycle-in or anyone else. There's no cycle-in account and no cycle-in server: the app is a web page, and it keeps your things in this browser's own storage.</p>
+          <p><b>Everything you put in cycle-in stays in this browser, on this device.</b> Your items, check-ins, times, notes and photos aren't sent to cycle-in or anyone else, except as listed below. There's no cycle-in account: the app is a web page, and it keeps your things in this browser's own storage. cycle-in's only server is for the helper's free sample, and it keeps nothing you say.</p>
           <h3>Your backups are yours</h3>
           <p>A backup is a file you make, and it goes only where you send it: your email, a folder you choose, another device. Moving to another device is importing that file there. Nobody else holds a copy.</p>
           <p class="sub">Clearing this browser's data for this site, or losing the device, loses what's here. That's why cycle-in reminds you to back up.</p>

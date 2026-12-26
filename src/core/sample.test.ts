@@ -2,7 +2,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { MAX_ROUNDS, MAX_SAID, MAX_WRITTEN, SAMPLE_TURNS, costOf } from "./helper";
-import { MONTH_NANO, NO_COUNTS, REQUESTS_A_DAY, asOf, correlationOf, isOpen, mostFor, nanoOf, networkOf, nextIn, sentFrom, settle, take, turnsIn, type Counts, type Message } from "./sample";
+import { MONTH_NANO, PROBLEMS, NO_COUNTS, REQUESTS_A_DAY, asOf, correlationOf, isOpen, mostFor, nanoOf, networkOf, nextIn, problemBody, problemIn, problemWords, replyFrom, sampleLeft, sentFrom, settle, take, turnsIn, type Counts, type Message } from "./sample";
 
 const NOW = Date.UTC(2026, 11, 26, 12);
 const who = fc.constantFrom("aa", "bb", "cc");
@@ -77,6 +77,31 @@ describe("what the sample counts (A6)", () => {
 const said = (t = "hello"): Message => ({ role: "user", content: t });
 const asks = (...ids: string[]): Message => ({ role: "assistant", content: ids.map((id) => ({ type: "tool_use", id })) });
 const answers = (...ids: string[]) => ({ kind: "results" as const, results: ids.map((id) => ({ id, text: "x", failed: false })) });
+
+describe("what the app makes of the sample (A6)", () => {
+  it("whatever comes back, it goes on only with a chat, and with something to answer", async () => {
+    const part = fc.oneof(fc.record({ kind: fc.constant("text"), text: fc.string() }), fc.record({ kind: fc.constant("ask"), id: fc.string(), name: fc.string(), input: fc.anything() }), fc.anything());
+    const near = fc.record({ parts: fc.array(part), stopped: fc.constantFrom("done", "asked", "refused", "cut-off", "else"), messagesLeft: fc.oneof(fc.integer(), fc.double()), chat: fc.oneof(fc.record({ state: fc.string(), seal: fc.string() }), fc.anything()) }, { requiredKeys: [] });
+    await fc.assert(
+      fc.property(fc.oneof(near, fc.anything()), (body) => {
+        const r = replyFrom(body);
+        if (r?.stopped === "asked") expect(r.parts.some((p) => p.kind === "ask")).toBe(true);
+        if (r?.stopped === "asked" || r?.stopped === "done") expect(typeof r.chat?.seal).toBe("string");
+      })
+    );
+  });
+  it("knows every problem the server gives, and has words for it", () => {
+    for (const kind of Object.keys(PROBLEMS)) {
+      expect(problemIn({ type: `urn:cycle-in:problem:${kind}` })).toBe(kind);
+      expect(problemWords(problemIn({ type: `urn:cycle-in:problem:${kind}` }))).not.toBe("");
+    }
+    expect(problemIn(problemBody("used-up", "x"))).toBe("used-up");
+    for (const odd of [null, {}, { type: 7 }, { type: "urn:cycle-in:problem:toString" }]) expect(problemIn(odd)).toBe("broken");
+  });
+  it("counts down from what this device wrote, and never gives more than there is", () => {
+    expect(["", "0", "5", "12", "40", "-1", "x", "1.5"].map(sampleLeft)).toEqual([12, 12, 7, 0, 0, 0, 0, 0]);
+  });
+});
 
 describe("what the sample accepts (A6)", () => {
   it("whatever is sent, only what the contract allows is read", async () => {
