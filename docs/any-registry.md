@@ -1,6 +1,6 @@
 # `any` / `as` registry
 
-Every `any`, and every type assertion other than `as const`, in `src/`, with why it's sound
+Every `any`, and every type assertion other than `as const`, in `src/` and `server/`, with why it's sound
 ([ADR-0018](adr/0018-every-cast-is-registered.md)). Each also carries the reason inline, as a
 `// cast (any-registry): …` comment directly above it. A new cast without both doesn't merge.
 
@@ -18,6 +18,10 @@ TypeScript syntax tree, so comments and strings don't count), and CI runs it.
 | `src/shell/storage.ts` | 1 |
 | `src/shell/photos.ts` | 1 |
 | `src/ui/app.ts` | 6 |
+| `server/counter.ts` | 2 |
+| `server/handler.ts` | 1 |
+| `server/worker.ts` | 1 |
+| `server/handler.test.ts` | 2 |
 | `src/core/bundle.test.ts` | 2 |
 | `src/core/core.test.ts` | 2 |
 | `src/core/loop.test.ts` | 1 |
@@ -45,6 +49,11 @@ There are no `any`s.
 | `src/ui/app.ts`, `pointerover` | `e.target as Element` | Pointer events on elements under root target elements. `closest` null-checks the match. |
 | `src/ui/app.ts`, `pointerout` | `e.relatedTarget as Element \| null` | For pointer events on this tree, `relatedTarget` is an element or null, never a non-element `EventTarget`. Null is handled. |
 | `src/ui/app.ts`, `focusin` | `e.target as Element` | Focus events target focusable elements. `closest` null-checks the match. |
+| `server/counter.ts`, `countIn` (what's asked) | `asked as Count` | Only `setupFrom` in `server/worker.ts` can reach the counter, and it sends a `Count`. No outside request gets there. |
+| `server/counter.ts`, `countIn` (what's stored) | `… as Counts \| undefined` | The only writer is the `put` below it, typed as `Counts`. |
+| `server/handler.ts`, `reply` | `JSON.parse(…) as Held` | The seal, checked just above, proves this server wrote the text, from a `Held`. A property test changes it in every way and none is accepted. |
+| `server/worker.ts`, `setupFrom` | `… as Counted` | Only `Counter` below answers, with what `countIn` returns. |
+| `server/handler.test.ts`, `server` | `(await r.json()) as AskedFor`, `JSON.parse(…) as Got["body"]` | What the server sent Anthropic, and what it answered. Read only to compare with what's expected, so a wrong shape fails the test. |
 | `src/core/bundle.test.ts`, the generated events | `{ …, kind: "from-a-newer-version" } as unknown as CycleEvent` | A deliberately unknown kind, to test that it's tolerated. It can't be typed as a `CycleEvent`; that's the point. |
 | `src/core/bundle.test.ts`, "carries the envelope fields" | `JSON.parse(…) as Record<string, unknown>` | `JSON.parse` returns `any`. The test reads named keys and asserts their values, so a wrong shape fails the `expect`. |
 | `src/core/core.test.ts`, "tolerates a pre-widening bvSource" | `{ slug, nodeId } as unknown as BvSource` | The shape from before `steps` existed, which the type no longer allows. The test is that the reducer still tolerates it. |

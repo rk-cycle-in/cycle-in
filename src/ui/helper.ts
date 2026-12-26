@@ -2,7 +2,7 @@
 // while cycle-in is open.
 import doc from "../../docs/helper-instructions.md?raw";
 import type { HandedList } from "../core/handover";
-import { CHAT_LIMIT, MAX_SAID, MAX_TURNS, MONTH_LIMIT, costText, instructions, listSeen, proposalFrom, testQuestions } from "../core/helper";
+import { CHAT_LIMIT, addedNote, MAX_SAID, MAX_TURNS, MONTH_LIMIT, costText, instructions, listSeen, proposalFrom, testQuestions } from "../core/helper";
 import { FIND_STUDIES, findingsFrom, findingsText, linkOf, linksIn, plantedStudies, researchProjectName, researchProjectUrl, type Findings, type Source } from "../core/research";
 import type { ItemState } from "../core/types";
 import { HelperTrouble, ask, checkHelperKey, type Asks, type Message } from "../shell/claude";
@@ -58,7 +58,7 @@ const spend = (dollars: number): void => {
 
 /** Called when things from a proposal were added, so the helper hears of it with the next message. */
 export function helperAdded(names: readonly string[]): void {
-  chat.note = `(cycle-in: they added ${names.map((n) => `"${n}"`).join(", ")}.)`;
+  chat.note = addedNote(names);
 }
 
 /** Words as they were said. A web address is shown whole, and is a link only if it was looked up in this

@@ -534,7 +534,7 @@ it.*
   Claude Code on the web, with nothing installed. If it does, the walkthrough gets a second, shorter way in. If it
   doesn't, the helper has to say *"this next part needs a computer"* before they start.
 
-### A6. A free sample, on Ryan's key: Accepted in outline 2026-12-25, after A3 has been tried
+### A6. A free sample, on Ryan's key: the server is built and not deployed, 2026-12-26 ([journal](journal/2026-12-26-1-the-free-samples-server.md))
 *As someone curious, I want to try the helper once without an account or a card.*
 - **One short chat for each device,** about 12 messages, on Haiku. Then: *carry on with a key of your own* (A2).
 - **$5 a month at the most,** set on a workspace of its own at Anthropic, so nothing in cycle-in can go past it. By the
@@ -542,7 +542,7 @@ it.*
 - **A small server holds the key** and adds the instructions itself, so it can't be used as a general chatbot. It
   limits how long a message is, how many there are, and how often one address asks.
 - **It keeps nothing anyone says.** The words do pass through it, on the way to Anthropic, and the first screen says
-  so. It counts chats and cost, and nothing else.
+  so. It counts cost, and how often each address asked today under a scrambled name, and nothing else.
 - **On a hosted service, not Ryan's home machine,** so strangers never connect to the home network.
 - **Shared with reminders:** if the push trial (H1) passes, that needs a server too. One can do both.
 - **Not now: paid credit.** From $1, card fees take about a third, and it brings balances, refunds, sales tax and,

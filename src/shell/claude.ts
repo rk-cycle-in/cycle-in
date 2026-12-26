@@ -1,6 +1,6 @@
 // Story A3 (shell): asking Claude, with this device's own key. The library loads only when it's needed.
 import type Anthropic from "@anthropic-ai/sdk";
-import { HELPER_MODEL, PROPOSE, SEE_LIST, costOf } from "../core/helper";
+import { HELPER_MODEL, MAX_ROUNDS, MAX_WRITTEN, PROPOSE, SEE_LIST, costOf } from "../core/helper";
 import { FINDINGS, FIND_STUDIES, RESEARCH_KIT_GUIDE, linksIn, lookedUp, searchWords, studiesText, unlinked, type Source, type Study } from "../core/research";
 import { findStudies } from "./europepmc";
 import { researchKitGuide } from "./researchkit";
@@ -36,9 +36,6 @@ const WEB: Anthropic.ToolUnion[] = [
   { type: "web_search_20250305", name: "web_search", max_uses: 3 },
   { type: "web_fetch_20250910", name: "web_fetch", max_uses: 2, max_content_tokens: 8_000, citations: { enabled: true } },
 ];
-
-/** How many times it can use a tool before it has to answer. */
-const MAX_ROUNDS = 8;
 
 /** Something to tell the person, in plain words. */
 export class HelperTrouble extends Error {}
@@ -84,7 +81,7 @@ export async function ask(key: string, system: string, messages: Message[], asks
     for (let round = 0; ; round++) {
       const res = await client.messages.create({
         model: HELPER_MODEL,
-        max_tokens: 8_000,
+        max_tokens: MAX_WRITTEN,
         output_config: { effort: "medium" },
         cache_control: { type: "ephemeral" },
         system,

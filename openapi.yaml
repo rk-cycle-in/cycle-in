@@ -1,0 +1,209 @@
+openapi: 3.1.2
+info:
+  title: cycle-in's free sample
+  version: 1.0.0
+  description: |
+    Lets someone try cycle-in's helper without a key of their own (story A6). It holds the key, adds
+    the helper's instructions, and passes the chat to Claude Haiku 5.5. It isn't a general chatbot.
+
+    **It keeps nothing anyone says.** The chat so far travels with each request, sealed so it can't be
+    changed. The server counts what was spent this month, and how often each address asked today, under
+    a scrambled name that changes daily.
+
+    **Limits:** 12 messages of 1,000 characters to a chat, 128,000 bytes to a request, a chat lasts a day, 60 requests a day from one
+    address (one /64 for IPv6), and $5 a month for everyone together. Past a limit the answer is `429`,
+    and `Retry-After` says when to try again.
+
+    **No service level is promised** (ADR-0085). Questions and trouble: the contact below, read by one
+    person, usually within a week.
+  contact:
+    name: cycle-in
+    url: https://github.com/rk-cycle-in/cycle-in/issues
+  license:
+    name: MIT OR Apache-2.0
+    identifier: MIT OR Apache-2.0
+servers:
+  - url: https://cycle-in-sample.example.workers.dev
+    description: Not deployed yet. This is a placeholder until it is.
+tags:
+  - name: replies
+    description: What the helper says next.
+  - name: status
+    description: Whether the sample can be used now.
+paths:
+  /v1/status:
+    get:
+      operationId: getStatus
+      tags: [status]
+      summary: Whether the sample is open
+      description: The health check. `open` is false once the month's money is used, or if the server isn't set up.
+      responses:
+        '200':
+          description: It answered.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Status' }
+        '500': { $ref: '#/components/responses/Problem' }
+  /v1/replies:
+    post:
+      operationId: createReply
+      tags: [replies]
+      summary: Get what the helper says next
+      description: |
+        Send either `said`, a new message, or `results`, the answers to everything the helper last asked
+        the app to do. Send back `chat` exactly as it came, or leave it out to start one. Nothing is
+        stored, so there's no `Location` and nothing to read back (ADR-0084).
+
+        Every call spends money. Don't repeat one by yourself: let the person choose to.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReplyRequest' }
+      responses:
+        '200':
+          description: The reply.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reply' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '415': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/TooMany' }
+        '500': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+components:
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      description: Follows the request through the log. One that isn't well formed is replaced.
+      schema: { type: string, maxLength: 128, pattern: '^[A-Za-z0-9\-_=/+]+$' }
+  headers:
+    CorrelationId:
+      description: The request's identifier, to quote when something goes wrong.
+      schema: { type: string }
+  responses:
+    Problem:
+      description: It didn't work, and why.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    TooMany:
+      description: A limit was reached. `type` says which.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        Retry-After:
+          description: Seconds until it's worth trying again.
+          schema: { type: integer }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Status:
+      type: object
+      required: [open]
+      properties:
+        open: { type: boolean, description: Whether a chat can be started now. }
+    Chat:
+      type: object
+      description: The chat so far. Keep it, and send it back unchanged.
+      required: [state, seal]
+      properties:
+        state: { type: string }
+        seal: { type: string, description: Proves the server wrote `state`. }
+    ReplyRequest:
+      type: object
+      description: Exactly one of `said` and `results`.
+      properties:
+        chat: { $ref: '#/components/schemas/Chat' }
+        said: { type: string, minLength: 1, maxLength: 1000 }
+        added:
+          type: array
+          description: With `said` only. The names of what they added since the last message.
+          maxItems: 3
+          items: { type: string, maxLength: 80 }
+        results:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items: { $ref: '#/components/schemas/Result' }
+      oneOf:
+        - required: [said]
+        - required: [results]
+    Result:
+      type: object
+      required: [id, text, failed]
+      properties:
+        id: { type: string, description: The `id` of the part it answers. }
+        text: { type: string, maxLength: 32000 }
+        failed: { type: boolean }
+    Reply:
+      type: object
+      required: [parts, stopped, messagesLeft]
+      properties:
+        parts:
+          type: array
+          items: { $ref: '#/components/schemas/Part' }
+        stopped:
+          type: string
+          enum: [done, asked, refused, cut-off]
+          description: >
+            `done`: it's their turn. `asked`: send `results` for every `ask` part. `refused`: it won't answer
+            that. `cut-off`: the answer was too long to use. After the last two there's no `chat`, so carry
+            on from the one before.
+        messagesLeft: { type: integer, description: How many more messages this chat takes. }
+        chat: { $ref: '#/components/schemas/Chat' }
+    Part:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [text, ask]
+          description: '`text`: words to show. `ask`: something for the app to do.'
+        text: { type: string }
+        id: { type: string }
+        name: { type: string, description: Which of the helper's tools, as in `src/core`. }
+        input: { type: object, description: Untrusted. The app checks it before using it. }
+    Problem:
+      type: object
+      required: [type, title, status, correlationId]
+      properties:
+        type:
+          type: string
+          enum:
+            - urn:cycle-in:problem:bad-request
+            - urn:cycle-in:problem:chat-not-valid
+            - urn:cycle-in:problem:chat-over
+            - urn:cycle-in:problem:not-from-cycle-in
+            - urn:cycle-in:problem:not-found
+            - urn:cycle-in:problem:method-not-allowed
+            - urn:cycle-in:problem:too-big
+            - urn:cycle-in:problem:not-json
+            - urn:cycle-in:problem:asked-too-often
+            - urn:cycle-in:problem:used-up
+            - urn:cycle-in:problem:broken
+            - urn:cycle-in:problem:no-answer
+            - urn:cycle-in:problem:not-set-up
+          description: >
+            `bad-request`: the body isn't as described. `chat-not-valid`: the chat was changed, or is over a
+            day old. `chat-over`: it has had its 12 messages. `not-from-cycle-in`: called from another site.
+            `not-found` and `method-not-allowed`: no such call. `too-big` and `not-json`: the body.
+            `asked-too-often`: this address, today. `used-up`: the month's money, for everyone.
+            `broken`: a fault here. `no-answer`: Claude didn't answer. `not-set-up`: the server's keys.
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        correlationId: { type: string }

@@ -2,7 +2,7 @@
 
 What the helper in Epic A ([stories](stories.md)) would be told. **A draft, in a trial since
 2026-12-25.** The helper is sent what's between the two lines below, then what cycle-in can and can't do today
-(`APP_FACTS` in `src/core/helper.ts`), which changes along with the features.
+(`appFacts` in `src/core/helper.ts`), which changes along with the features.
 
 ---
 

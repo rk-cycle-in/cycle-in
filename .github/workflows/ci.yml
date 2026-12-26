@@ -31,6 +31,7 @@ jobs:
     outputs:
       rust: ${{ steps.d.outputs.rust }}
       ts: ${{ steps.d.outputs.ts }}
+      api: ${{ steps.d.outputs.api }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,12 +39,15 @@ jobs:
       - id: d
         run: |
           set -euo pipefail
-          rust=false; ts=false
+          rust=false; ts=false; api=false
           [ -f Cargo.toml ] && rust=true
           [ -f package.json ] && ts=true
+          # ADR-1019: an OpenAPI document at the top level or directly in openapi/.
+          { [ -f openapi.yaml ] || compgen -G 'openapi/*.yaml' >/dev/null; } && api=true
           echo "rust=$rust" >> "$GITHUB_OUTPUT"
           echo "ts=$ts" >> "$GITHUB_OUTPUT"
-          echo "rust=$rust ts=$ts"
+          echo "api=$api" >> "$GITHUB_OUTPUT"
+          echo "rust=$rust ts=$ts api=$api"
 
   # ── Rust ────────────────────────────────────────────────────────────────────
   # None. ADR-0001 records that cycle-in has no Rust core, so the template's rust-gates,
@@ -75,6 +79,8 @@ jobs:
         run: pnpm progress-check
       - run: pnpm test
       - run: pnpm build
+      - name: the free sample's server still builds (ADR-0082)
+        run: pnpm build:server
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: vars.DEPLOY_PAGES == 'true'
         with:
@@ -103,10 +109,12 @@ jobs:
         # version on a known-bad list", this asks "was this tarball actually
         # published by who the registry says, and built where it claims".
         run: pnpm audit signatures
+      # Unlicense: fast-sha256, via standardwebhooks, via @anthropic-ai/sdk (`pnpm why`, 2026-12-26). It gives
+      # the code to the public domain, as CC0-1.0 does (ADR-0011).
       - name: license allowlist
         run: >
           pnpm exec license-checker-rseidelsohn
-          --onlyAllow "MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;0BSD;CC0-1.0;Python-2.0;BlueOak-1.0.0;MPL-2.0;CC-BY-3.0"
+          --onlyAllow "MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;0BSD;CC0-1.0;Python-2.0;BlueOak-1.0.0;MPL-2.0;CC-BY-3.0;Unlicense"
           --excludePrivatePackages
 
   # ADR-0019: axe (WCAG 2.1 A/AA) against every view, in light and dark, on the built site.
@@ -139,6 +147,46 @@ jobs:
             playwright-report
             test-results
           retention-days: 14
+
+  # ── HTTP API (ADR-1019) ─────────────────────────────────────────────────────
+  api-lint:
+    name: api lint
+    needs: detect
+    if: needs.detect.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15 # ADR-1005
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: vendored ruleset matches its lock
+        run: |
+          set -euo pipefail
+          if [ ! -f .spectral.yaml ] || [ ! -f .spectral/api-standards.lock ]; then
+            echo "::error::An OpenAPI document exists but the ruleset isn't vendored (ADR-1019). Run scripts/vendor-api-standards.sh <tag>."
+            exit 1
+          fi
+          sha="$(sed -n 's/^sha256=//p' .spectral/api-standards.lock)"
+          echo "${sha}  .spectral/api-standards.yaml" | sha256sum -c -
+          sed -n 's/^tag=/api-standards /p' .spectral/api-standards.lock
+      - name: install spectral (pinned, checksum-verified)
+        env:
+          SPECTRAL_VERSION: 6.17.0
+          SPECTRAL_SHA256: e6244baecff57dfb89ba8379a09563270fbb4ac7f73fb8692510a6160059ec53 # spectral-linux-x64
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o spectral "https://github.com/stoplightio/spectral/releases/download/v${SPECTRAL_VERSION}/spectral-linux-x64"
+          echo "${SPECTRAL_SHA256}  spectral" | sha256sum -c -
+          chmod +x spectral
+      - name: lint
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          docs=()
+          [ -f openapi.yaml ] && docs+=(openapi.yaml)
+          docs+=(openapi/*.yaml)
+          "$RUNNER_TEMP/spectral" lint --fail-severity=warn --ruleset .spectral.yaml "${docs[@]}"
 
   # ── Shared ──────────────────────────────────────────────────────────────────
   sbom:

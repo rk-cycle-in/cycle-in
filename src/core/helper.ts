@@ -11,15 +11,35 @@ export const HELPER_MODEL = "claude-haiku-5-5";
 /** A chat is this many messages from the person, each at most this long. */
 export const MAX_TURNS = 20;
 export const MAX_SAID = 1_000;
+/** A free sample is one chat, shorter (A6). */
+export const SAMPLE_TURNS = 12;
 /** This device stops asking once the month has cost this much. Anthropic's own limit is the hard one. */
 export const MONTH_LIMIT = 5;
 /** One chat stops here, since everything it has read is sent again with each message. */
 export const CHAT_LIMIT = 0.5;
+/** How many times it can use a tool before it has to answer, and the most it writes each time. */
+export const MAX_ROUNDS = 8;
+export const MAX_WRITTEN = 8_000;
 /** The most things offered at once, whatever it asks for. */
 const MAX_OFFERED = 3;
 
+/** Whose key pays: the person's own, or cycle-in's, for the free sample (A6). */
+export type PaidBy = "own" | "sample";
+
+const WEB_FACT = `
+- web_search and web_fetch: search the web, and open a page you found or they gave you. Up to three searches and two pages for each message of theirs. Use them for what the studies index doesn't cover, or for an expert body's guidance.`;
+
+const COSTS: Record<PaidBy, string> = {
+  own: `This chat isn't kept by cycle-in, but it is sent to Anthropic to be answered. Say that too when they ask what you can see.
+
+What it costs: cycle-in is free. This chat is paid for with the person's own Anthropic key: about a cent for a short one, a few cents when it looks things up. A chat stops at about ${String(CHAT_LIMIT * 100)}¢, and this device at $${String(MONTH_LIMIT)} a month. What this chat and this month have cost is shown under the message box, and the Claude Console has the real figure. You can't see either.`,
+  sample: `This chat isn't kept. It goes through a small server of cycle-in's, which keeps none of it, to Anthropic to be answered. Say that too when they ask what you can see.
+
+What it costs: nothing. cycle-in is free, and this is its free sample, which cycle-in pays for: one chat of ${String(SAMPLE_TURNS)} messages. After it they can carry on with an Anthropic key of their own, at about a cent for a short chat. You can't search the web here, only studies: say so if the web is what a question needs.`,
+};
+
 /** What cycle-in can do today, so the helper answers from that. A change here goes with the feature. */
-export const APP_FACTS = `
+export const appFacts = (paidBy: PaidBy): string => `
 What cycle-in can do today:
 - Keep items that come back daily, weekly (on any day or on chosen days), monthly, or once with a due date. A daily item can have a time, after which it turns orange until it's done.
 - Each item is part of a category such as Health or Music, and can have a short how-to.
@@ -35,23 +55,20 @@ What it can't do:
 What you can do:
 - propose: shows one small thing, or up to three if they asked for more, on a screen where they change them, pick, and add them, or don't. You can't add, change, finish or remove anything yourself: each item has its own Done button, on the board.
 - see_list: asks them to let you see their items. Use it only when what's on their list changes your answer.
-- find_studies: searches an index of health and life-science studies.
-- web_search and web_fetch: search the web, and open a page you found or they gave you. Up to three searches and two pages for each message of theirs. Use them for what the studies index doesn't cover, or for an expert body's guidance.
+- find_studies: searches an index of health and life-science studies.${paidBy === "own" ? WEB_FACT : ""}
 - findings: writes up what you looked into together, with a button to copy it and one to start a research project.
 - cycle-in shows the pages you cite from the web under your answer. A link you write yourself works only if you looked it up in this chat. For a study, write its link after what it shows.
 - A research project is a repo of their own made from research-kit, where a research partner finds, checks and keeps the evidence and publishes it as a site. It needs a computer, a free GitHub account and Claude Code, which isn't free: it needs a paid Claude plan or a Claude Console account with credit. It's public unless they choose private. Their findings are its first message. research_kit_guide has its walkthrough: read it before explaining any step.
 
-What you can see: only what they type here, and, if they say yes, their items' names, categories, how often, and the day each was last done. Never notes, photos, keys, who they share with, or anything they marked private. Words you search for go to Europe PMC or the web. This chat isn't kept by cycle-in, but it is sent to Anthropic to be answered. Say that too when they ask what you can see.
-
-What it costs: cycle-in is free. This chat is paid for with the person's own Anthropic key: about a cent for a short one, a few cents when it looks things up. A chat stops at about ${String(CHAT_LIMIT * 100)}¢, and this device at $${String(MONTH_LIMIT)} a month. What this chat and this month have cost is shown under the message box, and the Claude Console has the real figure. You can't see either.
+What you can see: only what they type here, and, if they say yes, their items' names, categories, how often, and the day each was last done. Never notes, photos, keys, who they share with, or anything they marked private. Words you search for go to Europe PMC or the web. ${COSTS[paidBy]}
 
 Write plain text: no headings, tables, bold or lists longer than three.`;
 
 /** What it's told: the part of docs/helper-instructions.md between its first two rules, then the facts. */
-export function instructions(doc: string): string {
+export function instructions(doc: string, paidBy: PaidBy = "own"): string {
   const told = doc.split(/^---$/m)[1]?.trim() ?? "";
   if (told === "") throw new Error("The helper's instructions are missing.");
-  return `${told}\n${APP_FACTS}`;
+  return `${told}\n${appFacts(paidBy)}`;
 }
 
 const text = (description: string) => ({ type: "string" as const, description });
@@ -120,6 +137,9 @@ export function proposalFrom(input: unknown, newId: () => string): HandedList | 
   });
   return items.length > 0 ? { category: words(get(input, "category"), MAX_CATEGORY) || GENERAL, items: items.slice(0, MAX_OFFERED) } : undefined;
 }
+
+/** Told with their next message, once they've added things from a proposal. */
+export const addedNote = (names: readonly string[]): string => `(cycle-in: they added ${names.map((n) => `"${n}"`).join(", ")}.)`;
 
 /** What it sees when they say yes. `items` has what's private taken out already. */
 export function listSeen(items: readonly ItemState[]): string {
