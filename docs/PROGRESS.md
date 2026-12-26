@@ -6,7 +6,27 @@ _Last updated: 2026-12-26_
 
 **Standards:** last compliance review 2026-12-16: mostly compliant, 4 gaps (ADRs 1026–1035 not copied in; stance review 46 days old; no ADR answering ADR-1019 now that it calls Openverse; PROGRESS date line) ([note](compliance/2026-12-16.md))
 
-**Pick up here (2026-12-25).** **Next: Epic A, a helper you can ask** ([stories](stories.md), [journal](journal/2026-12-25-2-a-helper-with-your-own-key.md)). A1, one screen for what's proposed, is built and passed by Ryan ([journal](journal/2026-12-25-4-a1-pick-and-change.md)). A3, the helper, is a trial on `helper-trial`, at a test address, not merged; it now looks up studies, talks them through, and helps decide (A5) ([journal](journal/2026-12-25-5-a-helper-trial.md)). The first real answers are read, and the instructions changed for them. On the second run, 17 of 18 answers passed, and the last is fixed in code. **Next:** Ryan tries one whole conversation, then a free sample at $5 a month (A6). **Its server is built and tested, not deployed** ([journal](journal/2026-12-26-1-the-free-samples-server.md)): ADR-0082 to ADR-0085 are Accepted. The app's side is built too ([journal](journal/2026-12-26-2-the-free-sample-in-the-app.md)), for Ryan to try with canned answers. **Next:** Cloudflare and a workspace of its own at Anthropic. Then put the server's address in `sampleUrl` (`src/core/config.ts`) and `openapi.yaml`, which hold placeholders, and measure the computing time. **Don't merge with the placeholder:** set `sampleUrl` to `""` if the helper goes live first. W9's about page is live (#186), and sites' credit points at it (cycle-in-site `v1.2.1`). A trial of reminders by push runs from the branch `push-trial`, whose own PROGRESS has the detail. After that, the list below.
+**Pick up here (2026-12-26). Epic A, a helper you can ask** ([stories](stories.md)), is on the branch **`helper-trial`**. It isn't on GitHub, has no pull request, and isn't live. Nothing is half done.
+
+| Part | Where it stands |
+|---|---|
+| **A1**, one screen for what's proposed | Merged and live (#189) |
+| **A3 and A5**, the helper: asks, looks up studies, helps decide | Built. Ryan has run the test questions twice with a key of their own: 17 of 18 passed, and the last was fixed in code but not asked again ([journal](journal/2026-12-25-5-a-helper-trial.md)) |
+| **A6**, the free sample's server | Built and tested, **not deployed** ([journal](journal/2026-12-26-1-the-free-samples-server.md), ADR-0082 to ADR-0085 Accepted) |
+| **A6**, the sample in the app | Built, with a design pass, and passed by Ryan with canned answers ([journal](journal/2026-12-26-2-the-free-sample-in-the-app.md)) |
+
+**Next, in this order:**
+1. **Work out how to send the server to Cloudflare.** `wrangler` can't be a dependency (ADR-0006), so see whether it runs from a folder of its own with `--ignore-scripts` (ADR-0012). It hasn't been tried. Write the steps down, with where the two secrets go: `ANTHROPIC_API_KEY` and `SEAL_KEY`, straight into Cloudflare and never in a chat or a file.
+2. **Ryan sets up** a free Cloudflare account, and a Claude Console workspace, `cycle-in-sample`, with a $5 monthly limit. Its key is made only when there's somewhere to put it.
+3. **Deploy, then measure.** The free plan allows 10 ms of computing a request, and the biggest chat took about 11 here with everything counted. If it's too much, lower `MAX_BODY` in `src/core/sample.ts`.
+4. **Put the server's address** in `sampleUrl` (`src/core/config.ts`), and in `openapi.yaml`'s `servers`. Both hold placeholders. **Don't merge with the placeholder:** set `sampleUrl` to `""` if the helper goes live first.
+5. **Before a pull request:** one whole conversation with the real Claude, from a question to deciding, since the test questions only cover first replies. And the full browser suite: it hasn't passed since the helper's last changes. Only the helper, sample and quick start tests have (78).
+
+**Then:** A2 and A4 (a key of one's own made easy, and a choice of model), R5, R3, `research.json` with B2a, D1 to D4, R4 and O12. The helper's *What we found* card hasn't had a design pass.
+
+**Also running:** a trial of reminders by push, from the branch `push-trial`, whose own PROGRESS has the detail. It's to be read between 2027-01-01 and 01-08: what arrived, against what was sent.
+
+**A small fix offered, not decided:** a test in `src/core/categories.test.ts` fails now and then, because `researchUrl` accepts an address with no real site name in it, such as `https://."/`.
 
 **Before that (2026-12-24).** What's merged is live at https://rk-cycle-in.github.io/cycle-in/. **J2's demo mode** and the contributor files are built and passed by Ryan ([journal](journal/2026-12-24-1-demo-mode-and-letting-people-in.md)), merged (#184) and live. ADR-0080 and ADR-0081 are Accepted. Nothing is half done. **Next: the [go-live list](GOING-LIVE.md),** for streaming and Discord (Epic G in the [stories](stories.md)). First on it is a contact address for cycle-in, which the code of conduct waits for. Soonest: Ryan turns on private vulnerability reporting, since the link in `SECURITY.md` doesn't work until then. Still to see: on Ryan's iPhone, that the page behind Background… stays put (tested in Chromium only). The marks Ryan made on the test copy aren't on the live one, which keeps its own data.
 

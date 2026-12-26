@@ -22,4 +22,4 @@ size, with axe on each screen. The helper and quick start tests pass with them (
 **Choices to look at:** after the sample, a key starts a new chat, since the old one is sealed for the server. And clearing the browser's
 data gives another twelve, which the server's own limits allow for.
 
-**Next:** Ryan's try. Then Cloudflare, and a workspace at Anthropic with its own $5 limit.
+**Ryan tried it and passed it** the same night. **Next:** Cloudflare, and a workspace at Anthropic with its own $5 limit.
