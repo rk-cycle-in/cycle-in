@@ -1,7 +1,7 @@
 # Deploying the free sample's server
 
-How `server/` gets to Cloudflare (story A6, [ADR-0082](adr/0082-the-free-sample-has-a-small-server-of-its-own.md)). Tried up to
-the dry run on 2026-12-26. The steps that need an account are marked, and haven't been run yet.
+How `server/` gets to Cloudflare (story A6, [ADR-0082](adr/0082-the-free-sample-has-a-small-server-of-its-own.md)). Steps 1 to 4 were
+run on 2026-12-26, and the server is at `https://cycle-in-sample.cycle-in.workers.dev`. Step 5 hasn't been.
 
 ## The tool
 
@@ -32,16 +32,18 @@ Below, `w` means `~/.local/share/cycle-in-deploy/w`.
 
 1. **Check it, with no account:** `pnpm build:server`, then `w deploy --dry-run`. It should list `COUNTER` and `APP_ORIGINS`.
 2. **Sign in** (needs the account): `w login --device --scopes account:read user:read workers_scripts:write workers_tail:read`. It
-   gives a link and a code, which can be approved on a phone. Those four can change Workers, and not a domain's
-   settings, should the account have any.
-3. **Deploy without the keys** (needs the account): `w deploy`. If the account has no `workers.dev` name yet, it asks for one, and
-   that name is part of the public address. Until the keys are in, the server says it isn't set up and spends nothing.
+   gives a link and a code, which can be approved on a phone within 5 minutes. Those four can change Workers, and not a
+   domain's settings, should the account have any.
+3. **Deploy without the keys** (needs the account): `w deploy`. The account had no `workers.dev` name, and the first
+   deploy registered `cycle-in` without asking. A new address refuses connections for a few minutes. Until the keys are in, the server says it isn't set up and spends nothing.
 4. **The two keys,** straight into Cloudflare, never in a chat or a file:
    - `SEAL_KEY`, made and sent without being shown: `openssl rand -hex 32 | w secret put SEAL_KEY`
    - `ANTHROPIC_API_KEY`: make it in the Claude Console's `cycle-in-sample` workspace, once its $5 monthly limit is showing. Paste
      it at `w secret put ANTHROPIC_API_KEY`, in a terminal of your own, or in Cloudflare's dashboard: the `cycle-in-sample` Worker →
      Settings → Variables and Secrets → Add → type **Secret**.
 5. **The address** it printed goes in `sampleUrl` (`src/core/config.ts`) and `servers` (`openapi.yaml`).
+
+After a change of keys, the old version answers now and then for a few minutes, so `/v1/status` can flicker.
 
 ## Measuring
 

@@ -12,19 +12,19 @@ _Last updated: 2026-12-26_
 |---|---|
 | **A1**, one screen for what's proposed | Merged and live (#189) |
 | **A3 and A5**, the helper: asks, looks up studies, helps decide | Built. Ryan has run the test questions twice with a key of their own: 17 of 18 passed, and the last was fixed in code but not asked again ([journal](journal/2026-12-25-5-a-helper-trial.md)) |
-| **A6**, the free sample's server | Built and tested, **not deployed** ([journal](journal/2026-12-26-1-the-free-samples-server.md), ADR-0082 to ADR-0085 Accepted) |
+| **A6**, the free sample's server | Built, tested, and **deployed** 2026-12-26, being measured ([journal](journal/2026-12-26-1-the-free-samples-server.md), ADR-0082 to ADR-0085 Accepted) |
 | **A6**, the sample in the app | Built, with a design pass, and passed by Ryan with canned answers ([journal](journal/2026-12-26-2-the-free-sample-in-the-app.md)) |
 
 **Next, in this order:**
 1. ~~Work out how to send the server to Cloudflare~~: done 2026-12-26, up to the dry run. The steps are in [deploying-the-sample.md](deploying-the-sample.md) ([journal](journal/2026-12-26-3-how-the-sample-gets-to-cloudflare.md)).
-2. **Sign in, deploy, then the two keys,** by those steps. Ryan has the Cloudflare account and the Console workspace. The keys go straight into Cloudflare, never in a chat or a file.
-3. **Measure,** with one whole chat through the deployed sample. The free plan allows 10 ms of computing a request, and the biggest chat took about 11 here with everything counted. If it's too much, lower `MAX_BODY` in `src/core/sample.ts`.
+2. ~~Sign in, deploy, add the two keys~~: done 2026-12-26. The server is live at `https://cycle-in-sample.cycle-in.workers.dev`, and one real question was answered. **For the trial it also allows the test copy's address. A plain `w deploy` takes that away: do it before the merge.**
+3. **Measure,** with one whole chat by Ryan through the test copy, `a7/#ask`, which uses the real server. The free plan allows 10 ms of computing a request. The first real one took **21**, on a server just started, and wasn't refused ([journal](journal/2026-12-26-4-the-sample-is-deployed-without-its-keys.md)). If later ones are over too, find what's slow, or lower `MAX_BODY` in `src/core/sample.ts`.
 4. **Put the server's address** in `sampleUrl` (`src/core/config.ts`), and in `openapi.yaml`'s `servers`. Both hold placeholders. **Don't merge with the placeholder:** set `sampleUrl` to `""` if the helper goes live first.
 5. **Before a pull request:** the full browser suite, which hasn't passed since the helper's last changes. Only the helper, sample and quick start tests have (78). Whole conversations with the real Claude, on Ryan's own key, are done (Ryan, 2026-12-26).
 
 **Then:** A2 and A4 (a key of one's own made easy, and a choice of model), R5, R3, `research.json` with B2a, D1 to D4, R4 and O12. The helper's *What we found* card hasn't had a design pass.
 
-**Also running:** a trial of reminders by push, from the branch `push-trial`, whose own PROGRESS has the detail. It's to be read between 2027-01-01 and 01-08: what arrived, against what was sent. **The one on 2026-12-26 wasn't seen,** though Apple accepted it at 11:30 am: check *Arrived* on the *Reminder trial* page.
+**Also running:** a trial of reminders by push, from the branch `push-trial`, whose own PROGRESS has the detail. It's to be read between 2027-01-01 and 01-08: what arrived, against what was sent. **The one on 2026-12-26 wasn't seen,** though Apple accepted it at 11:30 am, and *Arrived* on Ryan's phone doesn't list it. Next: compare the phone's address (**Copy the address**) with the sender's `devices.json`, in case it changed.
 
 **A small fix offered, not decided:** a test in `src/core/categories.test.ts` fails now and then, because `researchUrl` accepts an address with no real site name in it, such as `https://."/`.
 
