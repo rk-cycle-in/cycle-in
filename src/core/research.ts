@@ -171,8 +171,9 @@ export function linkOf(v: unknown): string | undefined {
   }
 }
 
-/** Every link in some text, such as the ones the instructions give it. */
-export const linksIn = (t: string): string[] => (t.match(/https:\/\/[^\s<>"`)]+/g) ?? []).flatMap((u) => linkOf(u) ?? []);
+/** Every link in some text, such as the ones the instructions give it. A full stop or comma after one ends the
+ * sentence, not the link. */
+export const linksIn = (t: string): string[] => (t.match(/https:\/\/[^\s<>"`)]*[^\s<>"`).,;:!?']/g) ?? []).flatMap((u) => linkOf(u) ?? []);
 
 /** What Anthropic looked up in an answer: `found` are the pages it was shown, `cited` the ones it used, `searched` the words. */
 export function lookedUp(content: readonly unknown[]): { found: Source[]; cited: Source[]; searched: string[] } {

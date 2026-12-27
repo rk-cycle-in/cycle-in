@@ -1,11 +1,20 @@
 // Story A5 (trial): the research rules a model could forget, kept by the code.
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { closest, findingsFrom, findingsText, guideText, linkOf, lookedUp, researchProjectUrl, searchWords, studiesFrom, studiesText, studiesUrl } from "./research";
+import { closest, findingsFrom, findingsText, guideText, linkOf, linksIn, lookedUp, researchProjectUrl, searchWords, studiesFrom, studiesText, studiesUrl, unlinked } from "./research";
 
 const base = { question: "Is it?", why: "", answer: "Perhaps.", sure: "some support", unknown: "", decided: "leave it", because: "" };
 
 describe("looking into it (A5)", () => {
+  it("reads a link at the end of a sentence without its full stop, so credit given is seen (A8)", () => {
+    const link = "https://europepmc.org/article/MED/14575529";
+    for (const said of [`${link}. A 1976 study`, `(${link})`, `See ${link}, and`, `Is it ${link}?`, link, `${link};`]) expect(linksIn(said)).toEqual([link]);
+    expect(linksIn("https://a.example/x.html and https://a.example/a.b/c?d=1.")).toEqual(["https://a.example/x.html", "https://a.example/a.b/c?d=1"]);
+    const found = studiesFrom({ resultList: { result: [{ id: "14575529", source: "MED", title: "Mapping perception to action in piano practice", abstractText: "Twenty people.", pubYear: "2003" }] } });
+    expect(found).toHaveLength(1);
+    expect(unlinked(`It was small: ${found[0]?.link ?? ""}. A 1976 study`, found)).toEqual([]);
+    expect(unlinked("It was small.", found)).toHaveLength(1);
+  });
   it("whatever it writes up, every source was looked up in this chat", async () => {
     const link = fc.constantFrom("https://a.example/1", "https://a.example/2", "https://a.example/3/", "http://a.example/1", "javascript:alert(1)", "");
     await fc.assert(
