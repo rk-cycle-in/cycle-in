@@ -1,0 +1,14 @@
+// How Cloudflare runs the free sample's server (story A6, ADR-0082). `pnpm build:server` makes the file it
+// names. The two secrets, ANTHROPIC_API_KEY and SEAL_KEY, are put in Cloudflare's own secret store and
+// never here. Without them it answers "not set up".
+{
+  "name": "cycle-in-sample",
+  "main": "../dist-server/worker.js",
+  "no_bundle": true,
+  "compatibility_date": "2026-12-01",
+  "vars": { "APP_ORIGINS": "https://rk-cycle-in.github.io" },
+  "durable_objects": { "bindings": [{ "name": "COUNTER", "class_name": "Counter" }] },
+  "exports": { "Counter": { "type": "durable-object", "storage": "sqlite" } },
+  // Our own one line a request, with no words or addresses in it. Cloudflare's own line would have more.
+  "observability": { "logs": { "enabled": true, "invocation_logs": false }, "traces": { "enabled": false } }
+}

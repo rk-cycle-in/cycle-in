@@ -1,5 +1,5 @@
 # ADR-0043: No HTTP API of our own; outside services are only consumed
-- Status: Accepted
+- Status: Superseded by [ADR-0082](0082-the-free-sample-has-a-small-server-of-its-own.md)
 - Date: 2026-12-16
 - Deciders: Ryan
 

@@ -1,0 +1,14 @@
+# The api-standards ruleset, vendored at the tag in .spectral/api-standards.lock (ADR-1019).
+extends:
+  - ./.spectral/api-standards.yaml
+
+# Departures, each scoped to what it covers, with its reason. The ones a linter can't see (no Location,
+# no service level, no sandbox) are in ADR-0084 and ADR-0085.
+overrides:
+  - files:
+      - "openapi.yaml#/paths/~1v1~1status/get"
+      - "openapi.yaml#/paths/~1v1~1replies/post"
+    rules:
+      # Anonymous by design (ADR-0083): the sample is for people without an account, and there's no
+      # one's data behind it. Limits and a monthly cap stand where a scope would. Same reason as the-lot's.
+      as-operation-scopes: off

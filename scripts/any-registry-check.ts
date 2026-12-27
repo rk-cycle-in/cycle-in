@@ -1,7 +1,7 @@
 /// <reference types="node" />
 /**
  * The `any` registry check (ADR-0018). Every `any`, and every type assertion other than
- * `as const`, in `src/` must be listed in `docs/any-registry.md`, with the count per file
+ * `as const`, in `src/` or `server/` must be listed in `docs/any-registry.md`, with the count per file
  * matching, and carry a `// cast (any-registry): …` comment just above it. Reads the TypeScript syntax tree, so comments and strings that happen to contain
  * " as " don't count.
  *
@@ -78,7 +78,7 @@ function registered(): Map<string, number> {
   return counts;
 }
 
-const casts = tsFiles(join(root, "src")).flatMap(castsIn);
+const casts = ["src", "server"].flatMap((d) => tsFiles(join(root, d))).flatMap(castsIn);
 
 if (process.argv.includes("--list")) {
   for (const c of casts) console.log(`${c.file}:${String(c.line)}  ${c.text}`);

@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-server/
 *.log
 # Event exports are progress, which never goes in the repo (story D5; CI checks it too)
 cycle-in-events-*.json
@@ -8,3 +9,6 @@ cycle-in-events-*.json
 # Playwright (ADR-0019)
 test-results/
 playwright-report/
+
+# wrangler's own working files (docs/deploying-the-sample.md)
+.wrangler/

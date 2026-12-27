@@ -476,7 +476,7 @@ I pay anything.*
 - **Before building:** walk the five steps on a real phone with a new account. That's most of this story's
   risk, and people will give up at step 2 if they give up anywhere.
 
-### A3. Ask cycle-in: Proposed 2026-12-25, after A1
+### A3. Ask cycle-in: built 2026-12-25, merged with A6 ([journal](journal/2026-12-25-5-a-helper-trial.md))
 *As someone with a half-formed idea, I want to say it in my own words and end up with something small I'll
 actually do.*
 - **Ask…** opens a chat: from the welcome, from What next?, and from the board's menu.
@@ -514,12 +514,14 @@ actually do.*
 - Prices were read from [Anthropic's pricing page](https://platform.claude.com/docs/en/about-claude/pricing) on
   2026-12-25. They change, so the app's list carries its date and links there.
 
-### A5. From "I've heard that…" to a research project: Proposed 2026-12-25, after A3
+### A5. From "I've heard that…" to a research project: built with A3, 2026-12-25 ([journal](journal/2026-12-25-5-a-helper-trial.md))
 *As someone who heard a claim, I want help turning it into a question worth answering, and a way to go and answer
 it.*
 - **The quick look:** a few web searches, capped, then what it found, how sure it is, and links. It follows
   [research-kit's rules](https://github.com/randallard/research-kit/blob/main/RULES.md) as far as a chat can: an
   article is a claim and not evidence, and "we don't know" is an answer.
+- **Then deciding** (Ryan, 2026-12-25): it talks through what the studies say, helps weigh whether it's worth doing for
+  *you*, and only then what to cycle in. In the trial.
 - **The hand-off:** the helper drafts the question, what it's for, and what's already been said. Then cycle-in:
   1. adds the effort, if there isn't one;
   2. opens GitHub's *new repo from this template* page with research-kit filled in, as O11 does for a site;
@@ -532,7 +534,7 @@ it.*
   Claude Code on the web, with nothing installed. If it does, the walkthrough gets a second, shorter way in. If it
   doesn't, the helper has to say *"this next part needs a computer"* before they start.
 
-### A6. A free sample, on Ryan's key: Accepted in outline 2026-12-25, after A3 has been tried
+### A6. A free sample, on Ryan's key: built and live, 2026-12-26 ([the server](journal/2026-12-26-1-the-free-samples-server.md), [the app](journal/2026-12-26-2-the-free-sample-in-the-app.md))
 *As someone curious, I want to try the helper once without an account or a card.*
 - **One short chat for each device,** about 12 messages, on Haiku. Then: *carry on with a key of your own* (A2).
 - **$5 a month at the most,** set on a workspace of its own at Anthropic, so nothing in cycle-in can go past it. By the
@@ -540,7 +542,7 @@ it.*
 - **A small server holds the key** and adds the instructions itself, so it can't be used as a general chatbot. It
   limits how long a message is, how many there are, and how often one address asks.
 - **It keeps nothing anyone says.** The words do pass through it, on the way to Anthropic, and the first screen says
-  so. It counts chats and cost, and nothing else.
+  so. It counts cost, and how often each address asked today under a scrambled name, and nothing else.
 - **On a hosted service, not Ryan's home machine,** so strangers never connect to the home network.
 - **Shared with reminders:** if the push trial (H1) passes, that needs a server too. One can do both.
 - **Not now: paid credit.** From $1, card fees take about a third, and it brings balances, refunds, sales tax and,
@@ -574,7 +576,7 @@ instructions isn't merged until they've been run and read.
 | **D1–D4** effort repos | A recipe to take on | D3 uses A1's screen |
 | **O12** share an effort | Walks R2, which was withdrawn | Rewrite after D1 |
 
-**Order** (Ryan, 2026-12-25): A1 → A3 on Ryan's own key and phone, to see whether it's any good and what it costs → A6 → A2 and A4 → A5 → R5 → R3 → reading `research.json` with B2a → D1–D4 → R4 and O12. **R5 can go
+**Order** (Ryan, 2026-12-25): A1 → A3 on Ryan's own key and phone, to see whether it's any good and what it costs, with A5's quick look in it (Ryan, later that day) → A6 → A2 and A4 → R5 → R3 → reading `research.json` with B2a → D1–D4 → R4 and O12. **R5 can go
 anywhere,** since it depends on nothing here.
 
 **To decide, each its own ADR once this settles:**
