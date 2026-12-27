@@ -15,7 +15,8 @@ more: it walks you through bringing your data over.
 > **photo behind the app**, **efforts** with skills and tasks under them, starting your own
 > **public site**, and **branching-video import** are all built and driven end to end in a
 > browser. Researching an effort happens in [research-kit](https://github.com/randallard/research-kit)
-> (see below). Phone reminders are next. Built with Vite + TypeScript (strict) + Vitest + `fast-check`, deployed via GitHub Actions
+> (see below). A **helper you can ask**, with a free sample that needs no
+> account, is live as a trial. Phone reminders are next. Built with Vite + TypeScript (strict) + Vitest + `fast-check`, deployed via GitHub Actions
 > to Pages. See [`docs/PROGRESS.md`](docs/PROGRESS.md) for exactly where things stand and what's
 > next, and [`docs/stories.md`](docs/stories.md) for every story.
 

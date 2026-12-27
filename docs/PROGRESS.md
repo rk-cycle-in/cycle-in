@@ -23,9 +23,11 @@ _Last updated: 2026-12-26_
 5. ~~The full browser suite~~: passed on 2026-12-26, and whole conversations with the real Claude are done (Ryan).
 6. ~~After it merges~~: done. The live Ask page offers the sample, and answered in 2 seconds with 4 ms of computing.
 
+**Next: A8, learn something** ([story](stories.md)), from Ryan's accordion: find out what kind it is, look up teachers as well as studies, and make one practice item that moves on through stages, with credit kept on each. Proposed 2026-12-26, with three choices made by Ryan ([journal](journal/2026-12-26-13-an-accordion.md)). Its first piece is a fix: the helper says it didn't link its studies when it did.
+
 **Then:** A2 and A4 (a key of one's own made easy, and a choice of model), R5, R3, `research.json` with B2a, D1 to D4, R4 and O12. The helper's *What we found* card hasn't had a design pass.
 
-**Next after this: real reminders by push** (H1), on the branch `push-reminders`: built, its server live, and on Ryan's phone for a week from 2026-12-26. For its pull request, copy its own commits onto `main` in a branch of their own.
+**Alongside: real reminders by push** (H1), on the branch `push-reminders`: built, its server live, and on Ryan's phone for a week from 2026-12-26. For its pull request, copy its own commits onto `main` in a branch of their own. **The helper still tells people cycle-in can't remind them,** in its instructions, its facts and its test questions, so those change with it.
 
 **Before that (2026-12-24).** What's merged is live at https://rk-cycle-in.github.io/cycle-in/. **J2's demo mode** and the contributor files are built and passed by Ryan ([journal](journal/2026-12-24-1-demo-mode-and-letting-people-in.md)), merged (#184) and live. ADR-0080 and ADR-0081 are Accepted. Nothing is half done. **Next: the [go-live list](GOING-LIVE.md),** for streaming and Discord (Epic G in the [stories](stories.md)). First on it is a contact address for cycle-in, which the code of conduct waits for. Soonest: Ryan turns on private vulnerability reporting, since the link in `SECURITY.md` doesn't work until then. Still to see: on Ryan's iPhone, that the page behind Background… stays put (tested in Chromium only). The marks Ryan made on the test copy aren't on the live one, which keeps its own data.
 
