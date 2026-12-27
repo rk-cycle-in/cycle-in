@@ -476,7 +476,7 @@ I pay anything.*
 - **Before building:** walk the five steps on a real phone with a new account. That's most of this story's
   risk, and people will give up at step 2 if they give up anywhere.
 
-### A3. Ask cycle-in: trial built 2026-12-25 on `helper-trial`, not merged ([journal](journal/2026-12-25-5-a-helper-trial.md))
+### A3. Ask cycle-in: built 2026-12-25, merged with A6 ([journal](journal/2026-12-25-5-a-helper-trial.md))
 *As someone with a half-formed idea, I want to say it in my own words and end up with something small I'll
 actually do.*
 - **Ask…** opens a chat: from the welcome, from What next?, and from the board's menu.
@@ -514,7 +514,7 @@ actually do.*
 - Prices were read from [Anthropic's pricing page](https://platform.claude.com/docs/en/about-claude/pricing) on
   2026-12-25. They change, so the app's list carries its date and links there.
 
-### A5. From "I've heard that…" to a research project: in the A3 trial since 2026-12-25, not merged ([journal](journal/2026-12-25-5-a-helper-trial.md))
+### A5. From "I've heard that…" to a research project: built with A3, 2026-12-25 ([journal](journal/2026-12-25-5-a-helper-trial.md))
 *As someone who heard a claim, I want help turning it into a question worth answering, and a way to go and answer
 it.*
 - **The quick look:** a few web searches, capped, then what it found, how sure it is, and links. It follows
@@ -534,7 +534,7 @@ it.*
   Claude Code on the web, with nothing installed. If it does, the walkthrough gets a second, shorter way in. If it
   doesn't, the helper has to say *"this next part needs a computer"* before they start.
 
-### A6. A free sample, on Ryan's key: built and not deployed, 2026-12-26 ([the server](journal/2026-12-26-1-the-free-samples-server.md), [the app](journal/2026-12-26-2-the-free-sample-in-the-app.md))
+### A6. A free sample, on Ryan's key: built and live, 2026-12-26 ([the server](journal/2026-12-26-1-the-free-samples-server.md), [the app](journal/2026-12-26-2-the-free-sample-in-the-app.md))
 *As someone curious, I want to try the helper once without an account or a card.*
 - **One short chat for each device,** about 12 messages, on Haiku. Then: *carry on with a key of your own* (A2).
 - **$5 a month at the most,** set on a workspace of its own at Anthropic, so nothing in cycle-in can go past it. By the

@@ -23,8 +23,8 @@ info:
     name: MIT OR Apache-2.0
     identifier: MIT OR Apache-2.0
 servers:
-  - url: https://cycle-in-sample.example.workers.dev
-    description: Not deployed yet. This is a placeholder until it is.
+  - url: https://cycle-in-sample.cycle-in.workers.dev
+    description: The only one.
 tags:
   - name: replies
     description: What the helper says next.

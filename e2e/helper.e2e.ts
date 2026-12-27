@@ -3,6 +3,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { DEFAULT_CONFIG } from "../src/core/config";
 import { partOf } from "./partof";
 
 type Block = { type: "text"; text: string; citations?: unknown[] } | { type: "server_tool_use"; id: string; name: string; input: unknown } | { type: "web_search_tool_result"; tool_use_id: string; content: unknown[] } | { type: "tool_use"; id: string; name: string; input: unknown };
@@ -26,6 +27,7 @@ async function anthropic(page: Page, script: (Block[] | { status: number; messag
 }
 
 async function start(page: Page, key = true): Promise<void> {
+  await page.route(`${DEFAULT_CONFIG.sampleUrl}/**`, (r) => r.abort()); // these are about a key; the sample has its own
   await page.addInitScript((k) => {
     localStorage.setItem("cycle-in.quickstart-seen", "e2e");
     if (k && localStorage.getItem("cycle-in.helper-key") === null) localStorage.setItem("cycle-in.helper-key", "sk-ant-good");

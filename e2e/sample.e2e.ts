@@ -6,6 +6,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { MONTH_NANO } from "../src/core/sample";
 import { countIn, type Storage } from "../server/counter";
+import { DEFAULT_CONFIG } from "../src/core/config";
 import { handle } from "../server/handler";
 
 type Block = { type: "text"; text: string } | { type: "tool_use"; id: string; name: string; input: unknown };
@@ -25,7 +26,7 @@ async function server(page: Page, script: Block[][], origin: string) {
     return Response.json({ id: "msg_1", type: "message", role: "assistant", model: "claude-haiku-5-5", content, stop_reason: content.some((b) => b.type === "tool_use") ? "tool_use" : "end_turn", stop_sequence: null, usage: { input_tokens: 5_000, output_tokens: 300 } });
   };
   const setup = { apiKey: "not-a-real-key", sealKey: "obviously-fake-seal-key-for-tests-only", origins: [origin], system: "Test.", count: (what: unknown) => countIn(storage, what, Date.now()) };
-  await page.route("https://sample.invalid/**", async (route) => {
+  await page.route(`${DEFAULT_CONFIG.sampleUrl}/**`, async (route) => {
     const r = route.request();
     const body = r.postData();
     const res = await handle(new Request(r.url(), { method: r.method(), headers: { ...(await r.allHeaders()), origin, "cf-connecting-ip": "203.0.113.7" }, ...(body !== null ? { body } : {}) }), setup, { now: Date.now, newId: () => crypto.randomUUID(), log: (l) => log.push(l) });
@@ -123,7 +124,7 @@ test("when the month's money runs out half way, it says so, and what they typed 
 });
 
 test("with no server to be found, there's only a key to use, and no fuss", async ({ page }) => {
-  await page.route("https://sample.invalid/**", (r) => r.abort());
+  await page.route(`${DEFAULT_CONFIG.sampleUrl}/**`, (r) => r.abort());
   await start(page);
   await expect(page.getByRole("heading", { name: "Use a key of your own" })).toBeVisible();
   await expect(page.getByLabel("Your message")).toHaveCount(0);

@@ -22,8 +22,8 @@ export interface CycleConfig {
   /** The longest "since Start" the Done menu offers, so a Start left running isn't one tap away. */
   sinceStartCapMinutes: number;
   /** Where the helper's free sample is (story A6, ADR-0082). A fork puts its own server here, or leaves
-   * it empty for no sample. `.invalid` addresses never answer: this is a placeholder until it's deployed,
-   * and the Ask page then offers only a key of one's own. */
+   * it empty for no sample, and the Ask page then offers only a key of one's own. It answers only the
+   * addresses in its own `APP_ORIGINS`, so a fork can't use this one. */
   sampleUrl: string;
 }
 
@@ -34,5 +34,5 @@ export const DEFAULT_CONFIG: CycleConfig = {
   dueSoonDays: 3,
   doneMinutes: 5,
   sinceStartCapMinutes: 180,
-  sampleUrl: "https://sample.invalid",
+  sampleUrl: "https://cycle-in-sample.cycle-in.workers.dev",
 };

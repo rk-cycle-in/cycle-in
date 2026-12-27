@@ -6,7 +6,7 @@ _Last updated: 2026-12-26_
 
 **Standards:** last compliance review 2026-12-16: mostly compliant, 4 gaps (ADRs 1026–1035 not copied in; stance review 46 days old; no ADR answering ADR-1019 now that it calls Openverse; PROGRESS date line) ([note](compliance/2026-12-16.md))
 
-**Pick up here (2026-12-26). Epic A, a helper you can ask** ([stories](stories.md)), is on the branch **`helper-trial`**. It isn't on GitHub, has no pull request, and isn't live. Nothing is half done.
+**Pick up here (2026-12-26). Epic A, a helper you can ask** ([stories](stories.md)), and its free sample go live with the pull request from **`free-sample`**. That branch is a tidied copy of `helper-trial`, which stays at home.
 
 | Part | Where it stands |
 |---|---|
@@ -17,14 +17,15 @@ _Last updated: 2026-12-26_
 
 **Next, in this order:**
 1. ~~Work out how to send the server to Cloudflare~~: done 2026-12-26, up to the dry run. The steps are in [deploying-the-sample.md](deploying-the-sample.md) ([journal](journal/2026-12-26-3-how-the-sample-gets-to-cloudflare.md)).
-2. ~~Sign in, deploy, add the two keys~~: done 2026-12-26. The server is live at `https://cycle-in-sample.cycle-in.workers.dev`, and one real question was answered. **For the trial it also allows the test copy's address. A plain `w deploy` takes that away: do it before the merge.**
+2. ~~Sign in, deploy, add the two keys~~: done 2026-12-26. The server is live at `https://cycle-in-sample.cycle-in.workers.dev`, and one real question was answered. It answers only the live app's address.
 3. ~~Measure~~: done 2026-12-26. A server just started took 14 to 21 ms of computing, over the free plan's 10, because of Anthropic's library. The server now makes its one call itself ([ADR-0090](adr/0090-the-samples-server-calls-claude-without-the-library.md)), is live, and took 5 on a fresh start ([journal](journal/2026-12-26-10-the-samples-first-request.md)).
-4. **Put the server's address** in `sampleUrl` (`src/core/config.ts`), and in `openapi.yaml`'s `servers`. Both hold placeholders. **Don't merge with the placeholder:** set `sampleUrl` to `""` if the helper goes live first.
-5. **Before a pull request:** the full browser suite passed on 2026-12-26, on `push-reminders`, which has all of this branch. CI runs it again. Whole conversations with the real Claude are done (Ryan).
+4. ~~Put the server's address in~~: done, in `sampleUrl` and `openapi.yaml`. Our own browser tests never call it.
+5. ~~The full browser suite~~: passed on 2026-12-26, and whole conversations with the real Claude are done (Ryan).
+6. **After it merges:** check that the live app's Ask page offers the sample, and ask it one thing.
 
 **Then:** A2 and A4 (a key of one's own made easy, and a choice of model), R5, R3, `research.json` with B2a, D1 to D4, R4 and O12. The helper's *What we found* card hasn't had a design pass.
 
-**Also running:** a trial of reminders by push, from the branch `push-trial`, whose own PROGRESS has the detail. It's to be read between 2027-01-01 and 01-08: what arrived, against what was sent. **The one on 2026-12-26 wasn't seen,** though Apple accepted it at 11:30 am, and *Arrived* on Ryan's phone doesn't list it. Next: compare the phone's address (**Copy the address**) with the sender's `devices.json`, in case it changed.
+**Next after this: real reminders by push** (H1), on the branch `push-reminders`: built, its server live, and on Ryan's phone for a week from 2026-12-26. For its pull request, copy its own commits onto `main` in a branch of their own.
 
 **A small fix offered, not decided:** a test in `src/core/categories.test.ts` fails now and then, because `researchUrl` accepts an address with no real site name in it, such as `https://."/`.
 
