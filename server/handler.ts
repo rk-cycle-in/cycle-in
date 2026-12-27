@@ -1,9 +1,10 @@
 // Story A6 (shell): answers openapi.yaml's two calls. Web standard requests and responses only, so the
 // tests run it as it is.
-import Anthropic from "@anthropic-ai/sdk";
+import type Anthropic from "@anthropic-ai/sdk";
 import { HELPER_MODEL, MAX_WRITTEN, PROPOSE, SAMPLE_TURNS, SEE_LIST, costOf } from "../src/core/helper";
 import { FINDINGS, FIND_STUDIES, RESEARCH_KIT_GUIDE } from "../src/core/research";
 import { MAX_BODY, correlationOf, dayOf, mostFor, nanoOf, networkOf, nextIn, problemBody, sentFrom, turnsIn, type Chat, type Part, type ProblemKind } from "../src/core/sample";
+import { ClaudeError, askClaude } from "./claude";
 import type { Count, Counted } from "./counter";
 import { isSealed, sealOf } from "./seal";
 
@@ -66,12 +67,12 @@ async function bodyOf(request: Request): Promise<{ body: unknown; size: number }
 
 /** What went wrong at Anthropic, and whether it can have cost anything. */
 function trouble(e: unknown): { problem: Problem; free: boolean } {
-  if (e instanceof Anthropic.APIConnectionError) return { problem: new Problem("no-answer", "no connection, or too slow"), free: false };
-  if (!(e instanceof Anthropic.APIError)) return { problem: new Problem("broken", e instanceof Error ? e.name : "unknown"), free: false };
+  if (!(e instanceof ClaudeError)) return { problem: new Problem("broken", e instanceof Error ? e.name : "unknown"), free: false };
+  if (e.status === 0) return { problem: new Problem("no-answer", e.message), free: false };
   const status = String(e.status);
-  if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) return { problem: new Problem("not-set-up", `Anthropic said ${status}`), free: true };
+  if (e.status === 401 || e.status === 403) return { problem: new Problem("not-set-up", `Anthropic said ${status}`), free: true };
   // Anthropic's own limit on the workspace came first. Its message says when; a day is a fair guess.
-  if (e instanceof Anthropic.BadRequestError && /usage limits|credit balance/i.test(e.message)) return { problem: new Problem("used-up", "Anthropic's limit", 86_400), free: true };
+  if (e.status === 400 && /usage limits|credit balance/i.test(e.message)) return { problem: new Problem("used-up", "Anthropic's limit", 86_400), free: true };
   return { problem: new Problem("no-answer", `Anthropic said ${status}`), free: true };
 }
 
@@ -101,11 +102,9 @@ async function reply(request: Request, setup: Setup, around: Around, id: string)
 
   let res: Anthropic.Message;
   try {
-    // No retries: each could cost again, and only one has been counted.
-    const client = new Anthropic({ apiKey: setup.apiKey, maxRetries: 0, timeout: 90_000, ...(setup.baseURL !== undefined ? { baseURL: setup.baseURL } : {}) });
-    res = await client.messages.create(
-      { model: HELPER_MODEL, max_tokens: MAX_WRITTEN, output_config: { effort: "medium" }, cache_control: { type: "ephemeral" }, system: setup.system, tools: TOOLS, tool_choice: { type: next.mustAnswer ? "none" : "auto" }, messages },
-      { headers: { "X-Correlation-Id": id } }
+    res = await askClaude(
+      { apiKey: setup.apiKey, id, ...(setup.baseURL !== undefined ? { baseURL: setup.baseURL } : {}) },
+      { model: HELPER_MODEL, max_tokens: MAX_WRITTEN, output_config: { effort: "medium" }, cache_control: { type: "ephemeral" }, system: setup.system, tools: TOOLS, tool_choice: { type: next.mustAnswer ? "none" : "auto" }, messages }
     );
   } catch (e) {
     const { problem, free } = trouble(e);

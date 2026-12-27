@@ -149,6 +149,7 @@ That's the valuable part, and it's exactly what an in-place edit destroys.
 | [0083](0083-the-free-sample-takes-no-sign-in.md) | The free sample takes no sign-in | Accepted |
 | [0084](0084-the-chat-travels-with-the-app-and-the-server-keeps-none.md) | The chat travels with the app, and the server keeps none | Accepted |
 | [0085](0085-the-free-sample-promises-no-service-level.md) | The free sample promises no service level | Accepted |
+| [0090](0090-the-samples-server-calls-claude-without-the-library.md) | The sample's server calls Claude without Anthropic's library | Accepted |
 | [1000](1000-template-standards-adrs-are-inherited.md) | Template standards ADRs are inherited, numbered 1000 and up | Accepted |
 | [1001](1001-project-conventions-is-the-canonical-standard.md) | project-conventions is the canonical provable-code standard | Accepted |
 | [1002](1002-provable-is-a-four-rung-ladder.md) | "Provable" means a four-rung ladder, and a project claims only the rungs CI enforces | Accepted |

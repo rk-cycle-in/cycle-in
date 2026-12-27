@@ -12,15 +12,15 @@ _Last updated: 2026-12-26_
 |---|---|
 | **A1**, one screen for what's proposed | Merged and live (#189) |
 | **A3 and A5**, the helper: asks, looks up studies, helps decide | Built. Ryan has run the test questions twice with a key of their own: 17 of 18 passed, and the last was fixed in code but not asked again ([journal](journal/2026-12-25-5-a-helper-trial.md)) |
-| **A6**, the free sample's server | Built, tested, and **deployed** 2026-12-26, being measured ([journal](journal/2026-12-26-1-the-free-samples-server.md), ADR-0082 to ADR-0085 Accepted) |
+| **A6**, the free sample's server | Built, tested, and **live** 2026-12-26, and within the free plan ([journal](journal/2026-12-26-1-the-free-samples-server.md), ADR-0082 to ADR-0085 Accepted) |
 | **A6**, the sample in the app | Built, with a design pass, and passed by Ryan with canned answers ([journal](journal/2026-12-26-2-the-free-sample-in-the-app.md)) |
 
 **Next, in this order:**
 1. ~~Work out how to send the server to Cloudflare~~: done 2026-12-26, up to the dry run. The steps are in [deploying-the-sample.md](deploying-the-sample.md) ([journal](journal/2026-12-26-3-how-the-sample-gets-to-cloudflare.md)).
 2. ~~Sign in, deploy, add the two keys~~: done 2026-12-26. The server is live at `https://cycle-in-sample.cycle-in.workers.dev`, and one real question was answered. **For the trial it also allows the test copy's address. A plain `w deploy` takes that away: do it before the merge.**
-3. **Measure,** with one whole chat by Ryan through the test copy, `a7/#ask`, which uses the real server. The free plan allows 10 ms of computing a request. The first real one took **21**, on a server just started, and wasn't refused ([journal](journal/2026-12-26-4-the-sample-is-deployed-without-its-keys.md)). If later ones are over too, find what's slow, or lower `MAX_BODY` in `src/core/sample.ts`.
+3. ~~Measure~~: done 2026-12-26. A server just started took 14 to 21 ms of computing, over the free plan's 10, because of Anthropic's library. The server now makes its one call itself ([ADR-0090](adr/0090-the-samples-server-calls-claude-without-the-library.md)), is live, and took 5 on a fresh start ([journal](journal/2026-12-26-10-the-samples-first-request.md)).
 4. **Put the server's address** in `sampleUrl` (`src/core/config.ts`), and in `openapi.yaml`'s `servers`. Both hold placeholders. **Don't merge with the placeholder:** set `sampleUrl` to `""` if the helper goes live first.
-5. **Before a pull request:** the full browser suite, which hasn't passed since the helper's last changes. Only the helper, sample and quick start tests have (78). Whole conversations with the real Claude, on Ryan's own key, are done (Ryan, 2026-12-26).
+5. **Before a pull request:** the full browser suite passed on 2026-12-26, on `push-reminders`, which has all of this branch. CI runs it again. Whole conversations with the real Claude are done (Ryan).
 
 **Then:** A2 and A4 (a key of one's own made easy, and a choice of model), R5, R3, `research.json` with B2a, D1 to D4, R4 and O12. The helper's *What we found* card hasn't had a design pass.
 

@@ -19,6 +19,7 @@ TypeScript syntax tree, so comments and strings don't count), and CI runs it.
 | `src/shell/photos.ts` | 1 |
 | `src/ui/app.ts` | 6 |
 | `server/counter.ts` | 2 |
+| `server/claude.ts` | 1 |
 | `server/handler.ts` | 1 |
 | `server/worker.ts` | 1 |
 | `server/handler.test.ts` | 2 |
@@ -51,6 +52,7 @@ There are no `any`s.
 | `src/ui/app.ts`, `focusin` | `e.target as Element` | Focus events target focusable elements. `closest` null-checks the match. |
 | `server/counter.ts`, `countIn` (what's asked) | `asked as Count` | Only `setupFrom` in `server/worker.ts` can reach the counter, and it sends a `Count`. No outside request gets there. |
 | `server/counter.ts`, `countIn` (what's stored) | `… as Counts \| undefined` | The only writer is the `put` below it, typed as `Counts`. |
+| `server/claude.ts`, `askClaude` | `body as Anthropic.Message` | Anthropic's answer, with the parts read here (`content`, `usage`) checked just above. The rest is only carried back to Anthropic. |
 | `server/handler.ts`, `reply` | `JSON.parse(…) as Held` | The seal, checked just above, proves this server wrote the text, from a `Held`. A property test changes it in every way and none is accepted. |
 | `server/worker.ts`, `setupFrom` | `… as Counted` | Only `Counter` below answers, with what `countIn` returns. |
 | `server/handler.test.ts`, `server` | `(await r.json()) as AskedFor`, `JSON.parse(…) as Got["body"]` | What the server sent Anthropic, and what it answered. Read only to compare with what's expected, so a wrong shape fails the test. |

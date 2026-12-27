@@ -5,6 +5,7 @@ import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { instructions } from "../src/core/helper";
 import { MONTH_NANO, PROBLEMS, dayOf } from "../src/core/sample";
+import { API_VERSION } from "./claude";
 import { countIn, type Storage } from "./counter";
 import { handle, type Setup } from "./handler";
 import { isSealed, sealOf } from "./seal";
@@ -180,5 +181,28 @@ describe("the free sample's server (A6)", () => {
   it("the contract names every problem the server can give", () => {
     const named = [...contract.matchAll(/urn:cycle-in:problem:([a-z-]+)/g)].map((m) => m[1]);
     expect(named.sort()).toEqual(Object.keys(PROBLEMS).sort());
+  });
+
+  it("asks Claude as Anthropic's library does, though it isn't in there (ADR-0090)", async () => {
+    // If an update moves the library to a newer version of the API, this says to move too.
+    const library = readFileSync("node_modules/@anthropic-ai/sdk/client.js", "utf8");
+    expect(/'anthropic-version': '([^']+)'/.exec(library)?.[1]).toBe(API_VERSION);
+    let asked: Request | undefined;
+    const s = server([]);
+    vi.stubGlobal("fetch", (url: string, init: RequestInit) => {
+      asked = new Request(url, init);
+      return Promise.resolve(Response.json({ content: [{ type: "text", text: "Hi" }], stop_reason: "end_turn", usage: { input_tokens: 5, output_tokens: 3 } }));
+    });
+    expect((await s.post({ said: "Hello" })).status).toBe(200);
+    expect(asked?.url).toBe("https://api.anthropic.com/v1/messages");
+    expect([asked?.headers.get("authorization"), asked?.headers.get("anthropic-version")]).toEqual(["Bearer not-a-real-key", API_VERSION]);
+  });
+  it("counts an answer that broke off, or made no sense, as if it had cost the most it could", async () => {
+    for (const answer of [() => new Response('{"content":[', { status: 200 }), () => new Response("<html>", { status: 200 }), () => Response.json({ content: [] })]) {
+      const s = server([]);
+      vi.stubGlobal("fetch", () => Promise.resolve(answer()));
+      expect(problem(await s.post({ said: "Hello" }))).toBe("502 no-answer");
+      expect(JSON.stringify(s.kept.get("counts"))).toMatch(/"spent":[1-9]/);
+    }
   });
 });
