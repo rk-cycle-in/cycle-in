@@ -6,7 +6,7 @@ _Last updated: 2026-12-26_
 
 **Standards:** last compliance review 2026-12-16: mostly compliant, 4 gaps (ADRs 1026–1035 not copied in; stance review 46 days old; no ADR answering ADR-1019 now that it calls Openverse; PROGRESS date line) ([note](compliance/2026-12-16.md))
 
-**Pick up here (2026-12-26). Epic A, a helper you can ask** ([stories](stories.md)), and its free sample go live with the pull request from **`free-sample`**. That branch is a tidied copy of `helper-trial`, which stays at home.
+**Pick up here (2026-12-26). Epic A, a helper you can ask** ([stories](stories.md)), and its free sample are **live** (#190), and were asked a real question there. Nothing is half done.
 
 | Part | Where it stands |
 |---|---|
@@ -21,13 +21,11 @@ _Last updated: 2026-12-26_
 3. ~~Measure~~: done 2026-12-26. A server just started took 14 to 21 ms of computing, over the free plan's 10, because of Anthropic's library. The server now makes its one call itself ([ADR-0090](adr/0090-the-samples-server-calls-claude-without-the-library.md)), is live, and took 5 on a fresh start ([journal](journal/2026-12-26-10-the-samples-first-request.md)).
 4. ~~Put the server's address in~~: done, in `sampleUrl` and `openapi.yaml`. Our own browser tests never call it.
 5. ~~The full browser suite~~: passed on 2026-12-26, and whole conversations with the real Claude are done (Ryan).
-6. **After it merges:** check that the live app's Ask page offers the sample, and ask it one thing.
+6. ~~After it merges~~: done. The live Ask page offers the sample, and answered in 2 seconds with 4 ms of computing.
 
 **Then:** A2 and A4 (a key of one's own made easy, and a choice of model), R5, R3, `research.json` with B2a, D1 to D4, R4 and O12. The helper's *What we found* card hasn't had a design pass.
 
 **Next after this: real reminders by push** (H1), on the branch `push-reminders`: built, its server live, and on Ryan's phone for a week from 2026-12-26. For its pull request, copy its own commits onto `main` in a branch of their own.
-
-**A small fix offered, not decided:** a test in `src/core/categories.test.ts` fails now and then, because `researchUrl` accepts an address with no real site name in it, such as `https://."/`.
 
 **Before that (2026-12-24).** What's merged is live at https://rk-cycle-in.github.io/cycle-in/. **J2's demo mode** and the contributor files are built and passed by Ryan ([journal](journal/2026-12-24-1-demo-mode-and-letting-people-in.md)), merged (#184) and live. ADR-0080 and ADR-0081 are Accepted. Nothing is half done. **Next: the [go-live list](GOING-LIVE.md),** for streaming and Discord (Epic G in the [stories](stories.md)). First on it is a contact address for cycle-in, which the code of conduct waits for. Soonest: Ryan turns on private vulnerability reporting, since the link in `SECURITY.md` doesn't work until then. Still to see: on Ryan's iPhone, that the page behind Background… stays put (tested in Chromium only). The marks Ryan made on the test copy aren't on the live one, which keeps its own data.
 

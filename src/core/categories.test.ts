@@ -204,6 +204,10 @@ describe("an effort's research (ADR-0068)", () => {
     for (const bad of ["", "flexibility", "javascript:alert(1)", "javascript://example.org/%0aalert(1)", "ftp://example.org/x", "data:text/html,x", "https://me:pw@example.org/", `https://example.org/${"x".repeat(300)}`, 7, undefined]) expect(researchUrl(bad)).toBeUndefined();
   });
 
+  it("takes a real site's name, in any script, and nothing that only has a dot in it", () => {
+    for (const [typed, kept] of [["example.org/a", "https://example.org/a"], ["http://127.0.0.1:8000/", "http://127.0.0.1:8000/"], ["my-site.github.io", "https://my-site.github.io/"], ["https://bücher.example/", "https://xn--bcher-kva.example/"]] as const) expect(researchUrl(typed)).toBe(kept);
+    for (const odd of ['https://."/', 'https://a"b.com/', "https://.", "https://a..b/", "https://.a/", "localhost"]) expect(researchUrl(odd)).toBeUndefined();
+  });
   it("whatever a payload says, only a web address is ever kept", async () => {
     await fc.assert(
       fc.property(fc.oneof(fc.string(), fc.webUrl(), fc.constantFrom("javascript://example.org/%0aalert(1)", "vbscript://x.y/z", "//x.y", "JAVASCRIPT:x.y")), (url) => {

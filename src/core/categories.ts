@@ -52,13 +52,17 @@ export function categoryName(v: unknown): string | undefined {
 /** The most an address can be, so a pasted page doesn't end up in the log. */
 export const MAX_RESEARCH_URL = 300;
 
+/** A site's name as the browser writes it: letters, digits and hyphens between dots. The browser itself
+ * takes odder ones, such as `."`. */
+const SITE = /^[a-z0-9_-]+(\.[a-z0-9_-]+)+\.?$/;
+
 /** A web address, tidied by the browser's own reading of it; anything else is no address. It ends up
  * in a link, so a payload is checked here every time, not only when it's typed. */
 export function researchUrl(v: unknown): string | undefined {
   if (typeof v !== "string" || v.length > MAX_RESEARCH_URL) return undefined;
   const t = v.trim();
   const u = URL.parse(/^[a-z][a-z0-9+.-]*:/i.test(t) ? t : `https://${t}`);
-  if (u === null || (u.protocol !== "https:" && u.protocol !== "http:") || !u.hostname.includes(".") || u.username !== "" || u.password !== "") return undefined;
+  if (u === null || (u.protocol !== "https:" && u.protocol !== "http:") || !SITE.test(u.hostname) || u.username !== "" || u.password !== "") return undefined;
   return u.href;
 }
 
