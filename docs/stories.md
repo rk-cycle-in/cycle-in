@@ -566,6 +566,64 @@ also held by the code:
 **The test questions** are in [helper-instructions.md](helper-instructions.md#test-questions). A change to the
 instructions isn't merged until they've been run and read.
 
+### A8. Learn something, from "I have an accordion" to a plan that moves on: Proposed 2026-12-26
+*As someone who has an accordion and wants to play it, I want help finding out what kind I have, learning how people learn it well, and
+setting up practice I'll do, with credit to whoever the advice came from.*
+Ryan, 2026-12-26: *"i want to use the model to help me research and set up a plan for practice and learning accordian - can it do that? I want it to make
+sure and credit the references and help me figure out what kind of accordion i have"*. It's for anything someone wants to learn. The accordion is the one it's tested with.
+
+**What the live helper did with it,** asked the same day:
+
+| Asked for | It did | It fell short |
+|---|---|---|
+| What kind | From 41 keys and 120 buttons, said a full-size piano accordion | Said so from memory, with no source. It can't see a photo |
+| Research | Found studies, and was open that none was about accordions | Only health and life science is searched: piano, surgeons, a balance task. No teacher, method book or museum |
+| Credit | Linked each study, and marked its own ideas *my suggestion* | It's all lost when the chat closes. The item keeps none of it |
+| A plan | Four sensible weeks, in words | It could add one item, with every week in its how-to |
+
+**Decided by Ryan the same day:** one item that moves on; teachers as well as studies, in the free sample too; questions first, then a photo.
+
+**1. Credit that's right.** *(a fix, first)*
+- It says *It didn't link the studies it used* under an answer that did. A link at the end of a sentence is read with its full stop, so it matches nothing it found (`linksIn` in `src/core/research.ts`).
+
+**2. What kind is it?**
+- It asks one thing at a time, says what to look at, and says why it matters: keys or buttons on the right, how many on each side, any name or number on it, and for buttons, whether one
+  plays the same note both ways.
+- **It says what it is, how sure it is, and where that comes from,** or what would settle it.
+- **Only if that isn't enough, it offers a photo.** Before one is taken, it says the photo goes to Anthropic, and through cycle-in's server in the sample. It's made small, its place and time are taken off, and cycle-in doesn't keep it.
+
+**3. Teachers as well as studies.**
+- It can search the web, in the sample too. Each source is labelled: **a teacher's advice**, **a study**, **a maker or museum**, or **the helper's own suggestion**.
+- Advice that many teachers give is worth having, and isn't evidence. It says which it is, and says so when teachers disagree.
+- It names the person or the book, not only the site. It never copies out an exercise or a tune: it says what it is and links to it.
+- It says so when a page is selling something.
+
+**4. A plan that moves on.**
+- **One item,** such as *Accordion practice, after breakfast*, with a few stages. The list shows only the one you're on: *five notes, right hand*.
+- **You move it on,** with **I've got this**, when you're ready. No dates, and nothing is behind. You can go back.
+- Each stage has what to do, how you'll know you've got it, and **where it came from**, one tap away.
+- It's proposed on A1's screen, where each stage can be changed, taken out or added. It all works by hand, with no helper.
+- After the last stage it stays as plain practice, and offers to plan what's next.
+
+**It's good enough when,** with Ryan's real accordion:
+- the kind is right, and a source says so;
+- every stage says who it came from, and every link opens a page that says it;
+- nothing from memory is passed off as a source;
+- a week later the item still shows the right stage, and its credits;
+- Ryan would hand the plan to someone else who has just got an accordion.
+
+**What it touches:** B2a breaks an effort into parts added one at a time. Stages may do that job. D1's recipes should be able to hold stages, with their credits, so a plan can be handed on (S1, D3).
+
+**Still to settle:**
+- **What the sample costs.** A search is 1¢, and what it finds has to be read. The accordion chats cost under half a cent an answer without any, and might cost 3 to 5¢ in all with three. So $5 would be about 100 to 150 chats a month, not
+  500. Measure first. How many searches a sample chat gets, and whether the $5 stays, follow from that.
+- **Counting that cost before it's spent** (ADR-0082) has to cover searches and what they bring back.
+- **A photo in the sample.** Its server takes 128,000 bytes a request, and the whole chat is sent each time. A photo may have to be for a key of your own.
+- **How a stage is kept in the log,** which gets an ADR. So does web search in the sample.
+- **Quick starts:** a new one, *Learn something*, on What next?
+
+**Order:** 1; then 3, which is what makes the plan worth having, with 2's questions, since they're only instructions; then 4; then 2's photo.
+
 ### What this changes in Epics R, B and D
 | Story | As written | With the helper |
 |---|---|---|
@@ -576,7 +634,7 @@ instructions isn't merged until they've been run and read.
 | **D1–D4** effort repos | A recipe to take on | D3 uses A1's screen |
 | **O12** share an effort | Walks R2, which was withdrawn | Rewrite after D1 |
 
-**Order** (Ryan, 2026-12-25): A1 → A3 on Ryan's own key and phone, to see whether it's any good and what it costs, with A5's quick look in it (Ryan, later that day) → A6 → A2 and A4 → R5 → R3 → reading `research.json` with B2a → D1–D4 → R4 and O12. **R5 can go
+**Order** (Ryan, 2026-12-25): A1 → A3 on Ryan's own key and phone, to see whether it's any good and what it costs, with A5's quick look in it (Ryan, later that day) → A6 → **A8** (Ryan, 2026-12-26) → A2 and A4 → R5 → R3 → reading `research.json` with B2a → D1–D4 → R4 and O12. **R5 can go
 anywhere,** since it depends on nothing here.
 
 **To decide, each its own ADR once this settles:**
